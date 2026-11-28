@@ -705,7 +705,8 @@
             : '未完成 ' + r.bounty.cur + '/' + r.bounty.target + ' · 完成可得 +' + r.bounty.echo + ' 回响') +
           '</div>' : '') +
         buildHtml +
-        '<div class="echo-gain">◈ ' + r.echoes + '<span>回响已入库</span></div>' +
+        '<div class="echo-gain">◈ ' + r.echoes + '<span>回响已入库' +
+          (r.achReward ? ' · 含成就奖励 +' + r.achReward : '') + '</span></div>' +
         '<div class="result-actions">' +
         (r.rush
           ? '<button class="btn primary" data-act="rushagain">再来一次</button>'

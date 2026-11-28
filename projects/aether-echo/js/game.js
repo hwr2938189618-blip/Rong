@@ -1293,6 +1293,7 @@
       const base = G.kills * 0.35 + G.level * 3 + G.bossKills * 25 + G.time / 6;
       const echoes = Math.max(0, Math.floor((base + G.echoBonus) * p.echoMul *
         ((G.mod && G.mod.echoMul) || 1) * (G.pactMult || 1)));
+      const echoesBefore = S.echoes || 0;
       S.echoes += echoes;
       S.totalEchoes += echoes;
       S.runs = (S.runs || 0) + 1;
@@ -1399,6 +1400,7 @@
       }
       AE.Save.save();
       this.checkAchievements(true);
+      const achReward = Math.max(0, (S.echoes || 0) - echoesBefore - echoes);
       let bountyInfo = null;
       if (G.bounty) {
         const bpr = this.bountyProgress();
@@ -1417,7 +1419,7 @@
         victory: !!victory,
         time: G.time, kills: G.kills, level: G.level,
         damage: Math.floor(G.stats.damage),
-        echoes: echoes, bossKills: G.bossKills,
+        echoes: echoes + achReward, achReward: achReward, bossKills: G.bossKills,
         char: p.char, loop: G.loop, newBest: newBest,
         score: score, grade: grade, rank: rank, maxCombo: maxCombo,
         bounty: bountyInfo,
