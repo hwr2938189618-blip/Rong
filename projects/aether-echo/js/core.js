@@ -302,8 +302,12 @@
         const raw = g.localStorage && g.localStorage.getItem(KEY);
         if (raw) d = JSON.parse(raw);
       } catch (e) { d = null; }
+      this.data = this.normalize(d);
+      return this.data;
+    },
+    normalize: function (d) {
       const base = this.defaults();
-      if (d && typeof d === 'object') {
+      if (d && typeof d === 'object' && !Array.isArray(d)) {
         for (const k in base) if (d[k] === undefined) d[k] = base[k];
         if (!Array.isArray(d.chars) || !d.chars.length) d.chars = ['echo'];
         if (!d.best || typeof d.best !== 'object') d.best = base.best;
@@ -326,11 +330,29 @@
         if (!d.bestPact || typeof d.bestPact !== 'object') d.bestPact = base.bestPact;
         else for (const pk in base.bestPact) if (d.bestPact[pk] === undefined) d.bestPact[pk] = base.bestPact[pk];
         if (!d.charBest || typeof d.charBest !== 'object') d.charBest = {};
-      } else {
-        d = base;
+        return d;
       }
+      return base;
+    },
+    exportText: function () {
+      return JSON.stringify({
+        game: 'aether-echo',
+        version: (AE.Data && AE.Data.VERSION) || '1',
+        exportedAt: new Date().toISOString(),
+        save: this.data
+      }, null, 2);
+    },
+    importText: function (text) {
+      let parsed = null;
+      try { parsed = JSON.parse(text); } catch (e) { return false; }
+      const candidate = parsed && typeof parsed === 'object' && parsed.save &&
+        typeof parsed.save === 'object' ? parsed.save : parsed;
+      if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return false;
+      if (!Array.isArray(candidate.chars) || !candidate.chars.length) return false;
+      const d = this.normalize(candidate);
       this.data = d;
-      return d;
+      this.save();
+      return true;
     },
     save: function () {
       try {

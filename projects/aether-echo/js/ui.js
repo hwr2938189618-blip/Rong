@@ -271,6 +271,14 @@
           AE.Game.applySettings();
           if (this.mode === 'settings') this.showSettings();
           break;
+        case 'export-save':
+          this.exportSave();
+          break;
+        case 'import-save': {
+          const fileEl = this.el.querySelector('#save-file');
+          if (fileEl) fileEl.click();
+          break;
+        }
         case 'lb-mode':
           this.lbMode = id || 'all';
           if (this.mode === 'archive') this.showArchive();
@@ -788,6 +796,11 @@
         '<button class="switch ' + (st.leftHand ? 'on' : '') + '" aria-label="左手模式" aria-pressed="' + (st.leftHand ? 'true' : 'false') + '" data-act="toggle" data-id="leftHand">' + (st.leftHand ? '开' : '关') + '</button></div>' +
         '<div class="set-row"><div class="set-label">高对比</div>' +
         '<button class="switch ' + (st.contrast ? 'on' : '') + '" aria-label="高对比" aria-pressed="' + (st.contrast ? 'true' : 'false') + '" data-act="toggle" data-id="contrast">' + (st.contrast ? '开' : '关') + '</button></div>' +
+        '<div class="set-row"><div class="set-label">存档备份</div><div class="save-actions">' +
+        '<button class="btn ghost small" data-act="export-save">导出</button>' +
+        '<button class="btn ghost small" data-act="import-save">导入</button>' +
+        '<input type="file" id="save-file" accept=".json,application/json" hidden>' +
+        '</div></div>' +
         '<div class="set-row"><div class="set-label">画质</div><div class="seg">' +
         [['0.6', '低'], ['1', '中'], ['1.4', '高']].map(function (p) {
           const on = Math.abs(q - parseFloat(p[0])) < 0.01;
@@ -795,10 +808,57 @@
         }).join('') +
         '</div></div>' +
         '<div class="btn-col"><button class="btn primary" data-act="back">返回</button></div>' +
-        '<div class="hint">设置会自动保存</div>' +
+        '<div class="hint">设置会自动保存 · 存档可导出为 JSON 备份</div>' +
         '</div></div>';
       this.setHTML(html, true);
+      const sf = this.el.querySelector('#save-file');
+      if (sf) {
+        const self = this;
+        sf.addEventListener('change', function () {
+          const file = sf.files && sf.files[0];
+          if (!file) return;
+          const rd = new FileReader();
+          rd.onload = function () { self.importSaveText(String(rd.result || '')); };
+          rd.onerror = function () { self.toast('读取存档失败', '#ff8fa3'); };
+          rd.readAsText(file);
+          sf.value = '';
+        });
+      }
       this.scrollTop();
+    },
+
+    exportSave: function () {
+      if (typeof document === 'undefined' || typeof Blob === 'undefined') return false;
+      try {
+        const blob = new Blob([AE.Save.exportText()], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'aether-echo-save-' + AE.dateKey() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        this.toast('存档已导出', '#8affc1');
+        return true;
+      } catch (e) {
+        this.toast('导出失败', '#ff8fa3');
+        return false;
+      }
+    },
+
+    importSaveText: function (text) {
+      if (AE.G && AE.G.state !== 'menu') {
+        this.toast('请回主菜单再导入存档', '#ff8fa3');
+        return false;
+      }
+      if (!AE.Save.importText(text)) {
+        this.toast('存档格式不正确', '#ff8fa3');
+        return false;
+      }
+      AE.Game.startMenu();
+      this.toast('存档已导入', '#8affc1');
+      return true;
     },
 
     /* ---------- 图鉴 ---------- */
