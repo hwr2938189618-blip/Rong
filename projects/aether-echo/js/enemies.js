@@ -125,6 +125,10 @@
         }
         e.orbCd = Math.max(0, e.orbCd - dt);
         e.stun = Math.max(0, e.stun - dt);
+        if (e.echoMark) {
+          e.echoMark.t -= dt;
+          if (e.echoMark.t <= 0) e.echoMark = null;
+        }
         if (e.spawning > 0) {
           e.spawning -= dt;
           e.rot += dt * 2;
@@ -1168,6 +1172,26 @@
       }
       G.kills++;
       if (opts.src === 'drone') G.droneKills = (G.droneKills || 0) + 1;
+      if (opts.echoDepth) G.echoBoomKills = (G.echoBoomKills || 0) + 1;
+      // 回响烙印：死亡时炸开回声，炸死的带烙印敌人继续引爆（层数受武器等级限制）
+      if (e.echoMark && (opts.echoDepth || 0) < (e.echoMark.depth || 2)) {
+        const em = e.echoMark;
+        e.echoMark = null;
+        AE.FX.ring(e.x, e.y, '#9fe8ff', 5, em.r, 0.42, 4);
+        AE.FX.ring(e.x, e.y, '#ffffff', 3, em.r * 0.62, 0.26, 1.6);
+        AE.FX.spark(e.x, e.y, '#9fe8ff', 16, { spd: 250, life: 0.5, size: 3 });
+        AE.Audio.sfx('explosion', { pitch: 1.35 });
+        const enear = AE.World.grid.query(e.x, e.y, em.r);
+        for (let eki = 0; eki < enear.length; eki++) {
+          const o = enear[eki];
+          if (o === e || !o.alive || o.spawning > 0) continue;
+          if (U.d2(e.x, e.y, o.x, o.y) > em.r * em.r) continue;
+          this.damage(o, em.boom, {
+            crit: false, noSplash: true, noFrost: true,
+            echoDepth: (opts.echoDepth || 0) + 1
+          });
+        }
+      }
       AE.Game.addCombo(1, 2.6);
       // 遗物：吸血符文 / 爆裂回响
       const pl = G.player;
@@ -1342,7 +1366,40 @@
         if (e.x < v.x0 - pad || e.x > v.x1 + pad || e.y < v.y0 - pad || e.y > v.y1 + pad) continue;
         if (e.boss) this.drawBoss(ctx, e, time);
         else this.drawMob(ctx, e, time);
+        if (e.echoMark) this.drawEchoMark(ctx, e, time);
       }
+    },
+
+    /* 回响烙印：环绕符环 + 顶部倒计时菱形 */
+    drawEchoMark: function (ctx, e, time) {
+      const m = e.echoMark;
+      if (!m) return;
+      const left = U.clamp(m.t / (m.max || 6), 0, 1);
+      const pulse = 0.55 + Math.sin(time * 6 + e.id) * 0.18;
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = AE.FX.alpha('#9fe8ff', pulse);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, e.r + 7 + Math.sin(time * 4 + e.id) * 1.5, 0, U.TAU);
+      ctx.stroke();
+      ctx.rotate(time * 1.6 + e.id * 0.7);
+      ctx.strokeStyle = AE.FX.alpha('#e2fbff', 0.85);
+      for (let k = 0; k < 2; k++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, e.r + 11, k * Math.PI + 0.2, k * Math.PI + 1.1);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(e.x, e.y - e.r - 15 - Math.sin(time * 3 + e.id) * 2);
+      ctx.rotate(Math.PI / 4 + time * 0.8);
+      ctx.globalAlpha = 0.35 + left * 0.65;
+      ctx.fillStyle = '#9fe8ff';
+      ctx.fillRect(-2.6, -2.6, 5.2, 5.2);
+      ctx.restore();
     },
 
     drawMob: function (ctx, e, time) {

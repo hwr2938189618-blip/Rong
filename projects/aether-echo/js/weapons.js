@@ -248,6 +248,31 @@
           AE.FX.ring(p.x, p.y, def.color, 4, 30, 0.2, 2);
           break;
         }
+        case 'echo': {
+          const echoRadius = s.radius * (0.85 + p.areaMul * 0.15);
+          const targets = W.nearestEnemies(p.x, p.y, s.mark, echoRadius);
+          if (!targets.length) {
+            AE.FX.ring(p.x, p.y, def.color, 4, 46, 0.24, 1.8);
+            break;
+          }
+          const boomR = s.boomR * (0.85 + p.areaMul * 0.15);
+          for (let i = 0; i < targets.length; i++) {
+            const t = targets[i];
+            W.rollCrit(p, t, s.dmg, { x: t.x, y: t.y });
+            if (!t.alive || t.boss) continue;
+            t.echoMark = {
+              boom: s.boom * p.dmgMul,
+              r: boomR,
+              depth: s.chain || 2,
+              t: 6, max: 6
+            };
+            AE.FX.ring(t.x, t.y, def.color, 3, t.r + 16, 0.3, 2.2);
+            AE.FX.spark(t.x, t.y, def.color, 5, { spd: 120, life: 0.3, size: 2.4, add: true });
+          }
+          AE.FX.ring(p.x, p.y, def.color, 4, 44, 0.22, 1.8);
+          AE.Audio.sfx('arc', { pitch: 1.25 });
+          break;
+        }
         case 'beacon': {
           const target = W.nearestEnemies(p.x, p.y, 1, 760)[0];
           let cx, cy;

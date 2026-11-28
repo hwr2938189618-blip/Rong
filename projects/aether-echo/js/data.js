@@ -9,7 +9,7 @@
   const D = (g.DATA = g.DATA || {});
   AE.Data = D;
 
-  D.VERSION = '1.95.0';
+  D.VERSION = '1.96.0';
   D.TITLE = '星渊回响';
   D.SUBTITLE = 'AETHER ECHO';
 
@@ -311,6 +311,24 @@
         name: '日冕喷流', icon: '❂', dmg: 130, cd: 0.18, range: 330, angle: 1.25,
         note: '火流化作日冕，扫尽前方'
       }
+    },
+    {
+      id: 'echo', name: '回响烙印', icon: '◉', color: '#9fe8ff', tag: '标记',
+      intro: '给敌群打上回响烙印：被烙印的敌人死亡时会炸开回声，连锁引爆。',
+      levels: [
+        { dmg: 10, cd: 1.9, mark: 2, radius: 320, boom: 34, boomR: 84, chain: 2 },
+        { dmg: 13, cd: 1.8, mark: 2, radius: 330, boom: 44, boomR: 88, chain: 2 },
+        { dmg: 16, cd: 1.7, mark: 3, radius: 340, boom: 54, boomR: 92, chain: 2 },
+        { dmg: 20, cd: 1.6, mark: 3, radius: 350, boom: 68, boomR: 96, chain: 2 },
+        { dmg: 24, cd: 1.5, mark: 4, radius: 365, boom: 82, boomR: 100, chain: 2 },
+        { dmg: 29, cd: 1.4, mark: 4, radius: 380, boom: 98, boomR: 106, chain: 2 },
+        { dmg: 34, cd: 1.3, mark: 5, radius: 395, boom: 116, boomR: 112, chain: 2 },
+        { dmg: 44, cd: 1.1, mark: 6, radius: 420, boom: 150, boomR: 124, chain: 2 }
+      ],
+      evolved: {
+        name: '千响终章', icon: '❂', dmg: 70, cd: 0.82, mark: 8, radius: 470,
+        boom: 230, boomR: 162, chain: 3, note: '烙印连锁三层，死亡即千响'
+      }
     }
   ];
 
@@ -358,6 +376,11 @@
       id: 'prismrefract', name: '万棱同调', color: '#c9a6ff',
       weapons: ['refract', 'prism'], dmg: 1.18,
       desc: '棱镜折射与破碎明光伤害 +18%'
+    },
+    {
+      id: 'echonova', name: '寂灭回响', color: '#9fe8ff',
+      weapons: ['echo', 'nova'], dmg: 1.18,
+      desc: '回响烙印与虚空新星伤害 +18%'
     },
     {
       id: 'beaconwell', name: '深渊灯塔', color: '#8affc1',
@@ -409,6 +432,11 @@
     if (def.id === 'beacon') {
       parts.push('半径 ' + Math.round(s.radius));
       parts.push('持续 ' + s.duration + 's');
+    }
+    if (def.id === 'echo') {
+      parts.push('烙印 ' + s.mark);
+      parts.push('引爆 ' + s.boom);
+      parts.push('范围 ' + Math.round(s.boomR));
     }
     return parts.join(' · ');
   };
@@ -747,6 +775,7 @@
     '虚空织网者会在地面铺减速蛛网，绕开网区再输出。',
     '同时携带脉冲 + 相位链、环刃 + 引力井等组合会触发武器共鸣。',
     '棱镜折射会在敌人之间弹射，敌群越密收益越高。',
+    '回响烙印会给敌人打上青色标记，带标记的敌人死亡时连锁炸开。',
     '织星者的傀儡会自动开火，闪避后 2.5 秒进入超频，穿透也会 +1。',
     'BOSS 的行动都有前摇，提前绕开。'
   ];
@@ -787,7 +816,7 @@
     { id: 'top1', name: '榜首', desc: '本地排行榜登顶', icon: '☗', color: '#ffd479' },
     { id: 'resonance2', name: '共鸣回响', desc: '单局同时激活 2 组武器共鸣', icon: '✧', color: '#7df9ff' },
     { id: 'resonance3', name: '三重协奏', desc: '单局同时激活 3 组武器共鸣', icon: '❖', color: '#b388ff' },
-    { id: 'evolve12', name: '万象归一', desc: '解锁全部 14 种武器进化', icon: '✺', color: '#ffd479' },
+    { id: 'evolve12', name: '万象归一', desc: '解锁全部 15 种武器进化', icon: '✺', color: '#ffd479' },
     { id: 'relic26', name: '万象遗珍', desc: '收集全部 27 件遗物', icon: '❖', color: '#b388ff' },
     { id: 'allchar', name: '全员集结', desc: '解锁全部角色', icon: '✺', color: '#7df9ff' },
     { id: 'bounty_chain', name: '三环全破', desc: '单局完成三环悬赏链', icon: '◇', color: '#ffd479' },
@@ -796,7 +825,8 @@
     { id: 'trial_first', name: '以身试炼', desc: '接受一次深渊试炼', icon: '⟡', color: '#ff8fa3' },
     { id: 'trial_boss', name: '试炼胜者', desc: '带着试炼代价击破一名首领', icon: '⛨', color: '#ffd479' },
     { id: 'trial_triple', name: '三重抵押', desc: '单局接受 3 次深渊试炼', icon: '❖', color: '#b388ff' },
-    { id: 'drone200', name: '星织猎手', desc: '单局由星织傀儡击杀 200 个敌人', icon: '✧', color: '#8affc1' }
+    { id: 'drone200', name: '星织猎手', desc: '单局由星织傀儡击杀 200 个敌人', icon: '✧', color: '#8affc1' },
+    { id: 'echo_chain', name: '千响连锁', desc: '单局靠回响烙印的爆炸击杀 120 个敌人', icon: '◉', color: '#9fe8ff' }
   ];
 
   /* ============================================================
