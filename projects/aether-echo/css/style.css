@@ -782,6 +782,10 @@ html, body {
 }
 .run-row b { color: var(--ink); font-size: 14px; letter-spacing: 0.04em; }
 .run-row.char-best { grid-template-columns: 110px 1fr; }
+.run-row.mode-row { grid-template-columns: 110px 1fr 110px; }
+.run-row.boss-row { grid-template-columns: 150px 1fr; }
+.lb-chars { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.lb-chars .seg-btn { min-width: 0; padding: 4px 10px; font-size: 10px; }
 .char-best b { font-size: 13px; }
 .run-rank { color: var(--dim2); font-size: 10px; }
 .run-char { color: var(--cyan); }

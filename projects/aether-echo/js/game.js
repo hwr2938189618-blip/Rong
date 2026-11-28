@@ -1364,6 +1364,12 @@
         this.endTrial();
       }
       const def = boss.def;
+      // 首领战绩：按首领单独累计
+      const S0 = AE.Save.data;
+      if (S0) {
+        S0.bossKillsById = S0.bossKillsById || {};
+        S0.bossKillsById[def.id] = (S0.bossKillsById[def.id] || 0) + 1;
+      }
       G.boss = null;
       if (G.loop > 0 && !G.rush) G.bossWait = 4.5;
       if (def.id === 'abyss') G.abyssKilled = true;
@@ -1485,6 +1491,14 @@
       const score = Math.round(scoreRaw * (G.pactMult || 1));
       const grade = score >= 38000 ? 'S' : (score >= 22000 ? 'A' : (score >= 9000 ? 'B' : 'C'));
       const mode = G.rush ? 'rush' : (G.daily ? 'daily' : 'normal');
+      // 模式统计：分别记录普通 / 每日 / 连战的局数、通关与最久存活
+      S.modeStats = S.modeStats || {};
+      const ms = S.modeStats[mode] || (S.modeStats[mode] = { runs: 0, wins: 0, best: 0 });
+      ms.runs = (ms.runs || 0) + 1;
+      if (victory) ms.wins = (ms.wins || 0) + 1;
+      ms.best = Math.max(ms.best || 0, Math.round(G.time));
+      const runDps = Math.round(G.stats.damage / Math.max(1, G.time));
+      const runKpm = Math.round(G.kills / Math.max(1, G.time / 60));
       const lbEntry = {
         score: score, grade: grade, time: Math.round(G.time), kills: G.kills,
         level: G.level, bossKills: G.bossKills, maxCombo: maxCombo,
@@ -1570,6 +1584,7 @@
         echoes: echoes + achReward, achReward: achReward, bossKills: G.bossKills,
         char: p.char, loop: G.loop, newBest: newBest,
         score: score, grade: grade, rank: rank, maxCombo: maxCombo,
+        dps: runDps, kpm: runKpm,
         bounty: bountyInfo,
         build: {
           weapons: p.weapons.map(function (w) {

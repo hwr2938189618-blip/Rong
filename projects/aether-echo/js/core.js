@@ -293,7 +293,13 @@
         dailyBest: {},
         bestRush: { time: 0, char: '', date: '' },
         bestPact: { tier: 0, time: 0, char: '', date: '' },
-        charBest: {}
+        charBest: {},
+        bossKillsById: {},
+        modeStats: {
+          normal: { runs: 0, wins: 0, best: 0 },
+          daily: { runs: 0, wins: 0, best: 0 },
+          rush: { runs: 0, wins: 0, best: 0 }
+        }
       };
     },
     load: function () {
@@ -330,6 +336,19 @@
         if (!d.bestPact || typeof d.bestPact !== 'object') d.bestPact = base.bestPact;
         else for (const pk in base.bestPact) if (d.bestPact[pk] === undefined) d.bestPact[pk] = base.bestPact[pk];
         if (!d.charBest || typeof d.charBest !== 'object') d.charBest = {};
+        if (!d.bossKillsById || typeof d.bossKillsById !== 'object') d.bossKillsById = {};
+        if (!d.modeStats || typeof d.modeStats !== 'object') d.modeStats = base.modeStats;
+        else {
+          ['normal', 'daily', 'rush'].forEach(function (mk) {
+            if (!d.modeStats[mk] || typeof d.modeStats[mk] !== 'object') {
+              d.modeStats[mk] = { runs: 0, wins: 0, best: 0 };
+            } else {
+              for (const fk in base.modeStats[mk]) {
+                if (d.modeStats[mk][fk] === undefined) d.modeStats[mk][fk] = base.modeStats[mk][fk];
+              }
+            }
+          });
+        }
         return d;
       }
       return base;

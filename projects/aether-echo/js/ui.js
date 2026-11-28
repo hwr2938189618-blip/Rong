@@ -299,6 +299,10 @@
           this.lbMode = id || 'all';
           if (this.mode === 'archive') this.showArchive();
           break;
+        case 'lb-char':
+          this.lbChar = id || 'all';
+          if (this.mode === 'archive') this.showArchive();
+          break;
         case 'back':
           if (this.mode === 'settings' || this.mode === 'codex' || this.mode === 'archive') {
             if (this.settingsFrom === 'pause') this.showPause(AE.Game.pausedByBlur);
@@ -747,6 +751,8 @@
         '<div class="result-cell"><span>评分</span><b>' + U.fmtNum(r.score || 0) + '</b></div>' +
         '<div class="result-cell"><span>最高连杀</span><b>' + (r.maxCombo || 0) + '</b></div>' +
         (r.droneKills ? '<div class="result-cell"><span>傀儡击杀</span><b>' + r.droneKills + '</b></div>' : '') +
+        '<div class="result-cell"><span>每秒伤害</span><b>' + U.fmtNum(r.dps || 0) + '</b></div>' +
+        '<div class="result-cell"><span>每分钟击杀</span><b>' + (r.kpm || 0) + '</b></div>' +
         '</div>' +
         '<div class="score-badge' + (r.rank === 1 ? ' top' : '') + '">' +
         (r.rank ? '本地排行 #' + r.rank + (r.rank === 1 ? ' · 登顶' : '') : '本地排行未入榜') +
@@ -1090,11 +1096,25 @@
           '<span>最久 ' + U.fmtTime(cb.time || 0) + ' · 击杀 ' + (cb.kills || 0) +
           ' · Lv' + (cb.level || 0) + (cb.wins ? ' · 通关 ' + cb.wins : '') + '</span></div>';
       }).join('');
+      const modeRows = [['normal', '普通'], ['daily', '每日挑战'], ['rush', '首领连战']].map(function (mm) {
+        const m = (S.modeStats && S.modeStats[mm[0]]) || { runs: 0, wins: 0, best: 0 };
+        const wr = m.runs ? Math.round((m.wins || 0) / m.runs * 100) : 0;
+        return '<div class="run-row mode-row"><b>' + mm[1] + '</b>' +
+          '<span>' + (m.runs || 0) + ' 局 · 通关 ' + (m.wins || 0) + ' · 胜率 ' + wr + '%</span>' +
+          '<span>最久 ' + U.fmtTime(m.best || 0) + '</span></div>';
+      }).join('');
+      const bossRows = AE.Data.BOSSES.map(function (b) {
+        const n = (S.bossKillsById && S.bossKillsById[b.id]) || 0;
+        return '<div class="run-row boss-row"><b style="color:' + b.color + '">' + b.name + '</b>' +
+          '<span>击破 ' + n + ' 次</span></div>';
+      }).join('');
       const allLb = (S.leaderboard || []).slice().sort(function (a, b) {
         return (b.score || 0) - (a.score || 0) || (b.time || 0) - (a.time || 0);
       });
       const lbMode = this.lbMode || 'all';
-      const lbList = lbMode === 'all' ? allLb : allLb.filter(function (r) { return r.mode === lbMode; });
+      const lbChar = this.lbChar || 'all';
+      let lbList = lbMode === 'all' ? allLb : allLb.filter(function (r) { return r.mode === lbMode; });
+      if (lbChar !== 'all') lbList = lbList.filter(function (r) { return r.char === lbChar; });
       const lbHtml = lbList.map(function (r, i) {
         const c = AE.Data.CHAR_MAP[r.char];
         const modeTag = r.mode === 'daily' ? '每日 · ' : (r.mode === 'rush' ? '连战 · ' : '');
@@ -1107,13 +1127,19 @@
           '<span class="run-char">' + (c ? c.name : r.char) + '</span>' +
           '<span class="' + (r.victory ? 'ok' : '') + '">' + (r.victory ? '通关' : U.fmtTime(r.time || 0)) + '</span>' +
           '</div>';
-      }).join('') || '<div class="empty">该模式还没有评分记录</div>';
+      }).join('') || '<div class="empty">该筛选下还没有评分记录</div>';
       const lbTabs = '<div class="seg lb-tabs">' + [
         ['all', '全部'], ['normal', '普通'], ['daily', '每日'], ['rush', '连战']
       ].map(function (p) {
         return '<button class="seg-btn ' + (lbMode === p[0] ? 'on' : '') +
           '" data-act="lb-mode" data-id="' + p[0] + '">' + p[1] + '</button>';
       }).join('') + '</div>';
+      const lbCharTabs = '<div class="seg lb-tabs lb-chars">' +
+        [['all', '全部角色']].concat(AE.Data.CHARS.map(function (c) { return [c.id, c.name]; }))
+          .map(function (p) {
+            return '<button class="seg-btn ' + (lbChar === p[0] ? 'on' : '') +
+              '" data-act="lb-char" data-id="' + p[0] + '">' + p[1] + '</button>';
+          }).join('') + '</div>';
       const html =
         '<div class="screen archive-screen">' +
         '<div class="meta-head"><div style="display:flex;align-items:center;gap:14px">' +
@@ -1134,6 +1160,10 @@
         '<div class="stat-cell"><span>获得遗物</span><b>' + (st.relics || 0) + '</b></div>' +
         '<div class="stat-cell"><span>最高连杀</span><b>' + (st.maxCombo || 0) + '</b></div>' +
         '</div>' +
+        '<div class="section-label">模式统计</div>' +
+        '<div class="run-list">' + modeRows + '</div>' +
+        '<div class="section-label">首领战绩</div>' +
+        '<div class="run-list">' + bossRows + '</div>' +
         dailyCard +
         rushCard +
         '<div class="section-label">每日挑战 · 最近 7 天</div>' +
@@ -1141,6 +1171,7 @@
         '<div class="section-label">本地排行榜 · 最高 ' +
         U.fmtNum((S.best && S.best.score) || 0) + '</div>' +
         lbTabs +
+        lbCharTabs +
         '<div class="run-list lb-list">' + lbHtml + '</div>' +
         '<div class="section-label">角色最佳 · 分角色记录</div>' +
         '<div class="run-list">' + charBestHtml + '</div>' +
