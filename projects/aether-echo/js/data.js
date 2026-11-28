@@ -9,7 +9,7 @@
   const D = (g.DATA = g.DATA || {});
   AE.Data = D;
 
-  D.VERSION = '1.97.0';
+  D.VERSION = '1.98.0';
   D.TITLE = '星渊回响';
   D.SUBTITLE = 'AETHER ECHO';
 
@@ -509,6 +509,11 @@
       id: 'refractplating', name: '棱镜镀层', icon: '◇', color: '#c9a6ff',
       desc: function (l) { return '折射与弹射伤害 +' + (l * 8) + '%'; },
       apply: function (p, l) { p.refractMul = (p.refractMul || 1) + 0.08; }
+    },
+    {
+      id: 'overdrive', name: '临界过载', icon: '✸', color: '#ff5c7a',
+      desc: function (l) { return '生命低于 40% 时，伤害 +' + (l * 6) + '%'; },
+      apply: function (p, l) { p.overdrive = l * 0.06; }
     }
   ];
   D.PASSIVE_MAP = {};
@@ -832,7 +837,8 @@
     { id: 'trial_triple', name: '三重抵押', desc: '单局接受 3 次深渊试炼', icon: '❖', color: '#b388ff' },
     { id: 'drone200', name: '星织猎手', desc: '单局由星织傀儡击杀 200 个敌人', icon: '✧', color: '#8affc1' },
     { id: 'echo_chain', name: '千响连锁', desc: '单局靠回响烙印的爆炸击杀 120 个敌人', icon: '◉', color: '#9fe8ff' },
-    { id: 'unlink40', name: '断链者', desc: '单局击破 40 对共生体', icon: '∞', color: '#9fe8ff' }
+    { id: 'unlink40', name: '断链者', desc: '单局击破 40 对共生体', icon: '∞', color: '#9fe8ff' },
+    { id: 'lowboss', name: '背水一战', desc: '生命低于 20% 时击破一名首领', icon: '✸', color: '#ff5c7a' }
   ];
 
   /* ============================================================
@@ -848,7 +854,8 @@
     { id: 'glass', name: '折光星核', desc: '伤害 +25%，但生命上限 -20%', color: '#ff8fa3' },
     { id: 'swarm', name: '虫群裂隙', desc: '敌人数量 +20%，经验 +10%', color: '#8affc1' },
     { id: 'tempo', name: '时隙潮汐', desc: '闪避冷却 -30%，但敌人移速 +10%', color: '#9f8bff' },
-    { id: 'prismtide', name: '棱镜潮汐', desc: '敌人移速 -8%、生命 +12%，折射与弹射伤害 +25%', color: '#c9a6ff' }
+    { id: 'prismtide', name: '棱镜潮汐', desc: '敌人移速 -8%、生命 +12%，折射与弹射伤害 +25%', color: '#c9a6ff' },
+    { id: 'coretide', name: '星核潮汐', desc: '星核能量获取 +70%，但武器伤害 -12%', color: '#ffd479' }
   ];
 
   /* ============================================================

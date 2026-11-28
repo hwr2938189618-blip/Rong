@@ -26,7 +26,7 @@
     trialFor: -1, trialBuffs: null,
     trialDmgMul: 1, trialDmgTaken: 1, trialSpdMul: 1, trialXpMul: 1,
     trialSpawnMul: 1, trialDashLock: false, trialBossHp: 1,
-    droneKills: 0, echoBoomKills: 0, linkBreaks: 0,
+    droneKills: 0, echoBoomKills: 0, linkBreaks: 0, lowHpBossKills: 0,
     stats: { damage: 0 }, result: null
   };
   AE.G = G;
@@ -160,6 +160,7 @@
         else if (a.id === 'swarm') { m.spawnMul *= 1.2; m.xpMul *= 1.1; }
         else if (a.id === 'tempo') { m.dashCdMul *= 0.7; m.enemySpeed *= 1.1; }
         else if (a.id === 'prismtide') { m.enemySpeed *= 0.92; m.enemyHp *= 1.12; m.refractMul *= 1.25; }
+        else if (a.id === 'coretide') { m.ultGain += 0.70; m.dmgMul *= 0.88; }
       });
       return m;
     },
@@ -229,6 +230,7 @@
       if ((G.droneKills || 0) >= 200) unlock('drone200');
       if ((G.echoBoomKills || 0) >= 120) unlock('echo_chain');
       if ((G.linkBreaks || 0) >= 40) unlock('unlink40');
+      if ((G.lowHpBossKills || 0) >= 1) unlock('lowboss');
       if (G.dailyWin) unlock('daily_win');
       if (final && (G.lastRank || 0) === 1) unlock('top1');
       if (runActive && G.player.weapons && AE.Data.RESONANCES) {
@@ -300,7 +302,7 @@
       G.trialCount = 0; G.trialWins = 0; G.trialFor = -1; G.trialBuffs = null;
       G.trialDmgMul = 1; G.trialDmgTaken = 1; G.trialSpdMul = 1; G.trialXpMul = 1;
       G.trialSpawnMul = 1; G.trialDashLock = false; G.trialBossHp = 1;
-      G.droneKills = 0; G.echoBoomKills = 0; G.linkBreaks = 0;
+      G.droneKills = 0; G.echoBoomKills = 0; G.linkBreaks = 0; G.lowHpBossKills = 0;
       G.level = 1; G.xp = 0; G.xpNeed = AE.Data.xpNeed(1);
       G.pending = 0; G.draft = null;
       G.spawnT = 0.6;
@@ -1352,6 +1354,10 @@
     },
 
     onBossKilled: function (boss) {
+      // 背水一战：残血击破首领在回血前记录
+      if (G.player && G.player.maxHp > 0 && G.player.hp / G.player.maxHp <= 0.2) {
+        G.lowHpBossKills = (G.lowHpBossKills || 0) + 1;
+      }
       if (G.trialActive) {
         G.trialWins = (G.trialWins || 0) + 1;
         this.endTrial();
@@ -1785,6 +1791,13 @@
         ctx.font = '700 10px ' + head;
         ctx.fillStyle = 'rgba(138,255,193,0.95)';
         ctx.fillText('星织傀儡超频 · ' + p.drone.overT.toFixed(1) + 's', 28, sy);
+        sy += statusGap;
+      }
+      if (p.overdrive > 0 && p.maxHp > 0 && p.hp / p.maxHp <= 0.4) {
+        ctx.textAlign = 'left';
+        ctx.font = '700 10px ' + head;
+        ctx.fillStyle = 'rgba(255,92,122,0.95)';
+        ctx.fillText('临界过载 · 伤害 +' + Math.round(p.overdrive * 100) + '%', 28, sy);
         sy += statusGap;
       }
       if (p.killStack) {

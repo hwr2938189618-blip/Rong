@@ -1093,6 +1093,11 @@
       if (G0.combo > 0 && !(opts && opts.noCombo)) dmg *= 1 + Math.min(0.35, G0.combo * 0.006);
       // 深渊试炼：本场输出加成（同样随溅射递归排除，避免重复叠乘）
       if (G0.trialActive && G0.trialDmgMul > 1 && !(opts && opts.noCombo)) dmg *= G0.trialDmgMul;
+      // 临界过载：残血时增伤
+      if (pl0 && pl0.overdrive > 0 && pl0.hp > 0 && pl0.maxHp > 0 &&
+          pl0.hp / pl0.maxHp <= 0.4 && !(opts && opts.noCombo)) {
+        dmg *= 1 + pl0.overdrive;
+      }
       // 遗物：处决之刃 —— 对残血目标增伤
       if (pl0 && pl0.relics && pl0.relics.indexOf('executioner') >= 0 &&
           e.maxHp > 0 && e.hp / e.maxHp <= 0.3) {

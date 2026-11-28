@@ -36,6 +36,7 @@
         refractChance: char.refractChance || 0,
         refractMul: 1, refractBoostT: 0, refractCd: 0,
         ultGain: 0, igniteChance: 0, burnMul: 1 + (meta.ignis || 0) * 0.15,
+        overdrive: 0,
         tetherT: 0,
         webT: 0,
         shardId: null, shardT: 0, shardMod: null,
