@@ -37,6 +37,7 @@
         refractMul: 1, refractBoostT: 0, refractCd: 0,
         ultGain: 0, igniteChance: 0, burnMul: 1 + (meta.ignis || 0) * 0.15,
         tetherT: 0,
+        webT: 0,
         shardId: null, shardT: 0, shardMod: null,
         beamWidth: 1, beamGuard: false, channeling: false,
         orbitBonus: 0, beamLeech: false,
@@ -141,7 +142,8 @@
     moveSpeed: function (p) {
       return p.speed * (1 + p.spdMul) * (p.avatarT > 0 ? 1.25 : 1) *
         (p.shardT > 0 && p.shardId === 'swift' ? 1.25 : 1) *
-        ((p.tetherT || 0) > 0 ? 0.72 : 1);
+        ((p.tetherT || 0) > 0 ? 0.72 : 1) *
+        ((p.webT || 0) > 0 ? 0.65 : 1);
     },
 
     attackSpeedMul: function (p) {
@@ -171,6 +173,7 @@
     update: function (p, dt) {
       if (!p.alive) return;
       p.tetherT = Math.max(0, (p.tetherT || 0) - dt);
+      p.webT = Math.max(0, (p.webT || 0) - dt);
       p.warpT = Math.max(0, (p.warpT || 0) - dt);
       p.refractBoostT = Math.max(0, (p.refractBoostT || 0) - dt);
       p.refractCd = Math.max(0, (p.refractCd || 0) - dt);

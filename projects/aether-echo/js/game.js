@@ -1649,6 +1649,13 @@
         ctx.fillText('束缚 · 移速 -28%', 28, sy);
         sy += statusGap;
       }
+      if (p.webT > 0) {
+        ctx.textAlign = 'left';
+        ctx.font = '700 10px ' + head;
+        ctx.fillStyle = 'rgba(201,182,255,0.95)';
+        ctx.fillText('蛛网 · 移速 -35%', 28, sy);
+        sy += statusGap;
+      }
       if (p.warpT > 0) {
         ctx.textAlign = 'left';
         ctx.font = '700 10px ' + head;

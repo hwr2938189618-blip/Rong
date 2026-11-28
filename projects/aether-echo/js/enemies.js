@@ -404,6 +404,22 @@
           sp *= 0.35;
           if (e.laserT <= 0) { e.laserPhase = 'idle'; e.laserT = 3.0 + Math.random() * 1.5; }
         }
+      } else if (e.behavior === 'webber') {
+        // 虚空织网者：保持中距离，在玩家脚下铺设减速蛛网
+        if (d > 420) { mx = nx; my = ny; }
+        else if (d < 250) { mx = -nx; my = -ny; }
+        else { mx = -ny * 0.5; my = nx * 0.5; sp *= 0.5; }
+        e.webT = (e.webT === undefined ? 3.2 : e.webT) - dt;
+        if (e.webT <= 0 && d < 520) {
+          e.webT = 4.6;
+          AE.World.addZone({
+            kind: 'web', x: p.x, y: p.y, r: 100,
+            life: 5, max: 5, dmg: 0, tick: 999, tickT: 999,
+            color: '#c9b6ff'
+          });
+          AE.FX.ring(p.x, p.y, '#c9b6ff', 8, 100, 0.4, 2.2);
+          AE.Audio.sfx('warn', { pitch: 1.3 });
+        }
       } else if (e.behavior === 'chase') {
         // 爆裂囊靠近后启动引信
         if (e.def.explode && d < 58 && e.fuse <= 0) {
@@ -1101,7 +1117,7 @@
             G.refractCount = (G.refractCount || 0) + 1;
             AE.FX.line(e.x, e.y, best.x, best.y, '#c9a6ff', 0.18, 3, true);
             AE.FX.spark(best.x, best.y, '#c9a6ff', 5, { spd: 140, life: 0.3, size: 2.4, add: true });
-            this.damage(best, dmg * 0.55, {
+            this.damage(best, dmg * 0.55 * (pl.refractMul || 1), {
               crit: false, noSplash: true, noFrost: true, noCombo: true,
               refract: true, noRefract: true
             });
@@ -1125,7 +1141,7 @@
             G.refractCount = (G.refractCount || 0) + 1;
             AE.FX.line(e.x, e.y, best.x, best.y, '#c9a6ff', 0.2, 3.4, true);
             AE.FX.spark(best.x, best.y, '#c9a6ff', 6, { spd: 160, life: 0.32, size: 2.8, add: true });
-            this.damage(best, dmg * 0.6, {
+            this.damage(best, dmg * 0.6 * (pl.refractMul || 1), {
               crit: false, noSplash: true, noFrost: true, noCombo: true,
               refract: true, noRefract: true
             });
@@ -1599,6 +1615,28 @@
           ctx.arc(Math.cos(a) * e.r * 1.18, Math.sin(a) * e.r * 1.18, 2.2, 0, U.TAU);
           ctx.fill();
         }
+        ctx.globalCompositeOperation = 'source-over';
+      } else if (s === 'webber') {
+        // 虚空织网者：八足织网 + 腹腔丝囊
+        ctx.strokeStyle = AE.FX.alpha(col, 0.85);
+        ctx.lineWidth = 1.8;
+        for (let k = 0; k < 8; k++) {
+          const a = k * U.TAU / 8 + Math.sin(time * 3 + k) * 0.08;
+          const joint = e.r * (1.05 + (k % 2) * 0.18);
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * e.r * 0.35, Math.sin(a) * e.r * 0.35);
+          ctx.lineTo(Math.cos(a + 0.22) * joint, Math.sin(a + 0.22) * joint);
+          ctx.lineTo(Math.cos(a) * e.r * 1.65, Math.sin(a) * e.r * 1.65);
+          ctx.stroke();
+        }
+        ctx.fillStyle = flash ? 'rgba(255,240,255,0.8)' : '#241833';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 0, e.r, e.r * 0.82, 0, 0, U.TAU); ctx.fill(); ctx.stroke();
+        ctx.globalCompositeOperation = 'lighter';
+        AE.FX.glow(ctx, 0, 0, e.r * 0.8, col, 0.55);
+        ctx.fillStyle = '#e6d9ff';
+        ctx.beginPath(); ctx.arc(0, 0, e.r * 0.3, 0, U.TAU); ctx.fill();
         ctx.globalCompositeOperation = 'source-over';
       } else if (s === 'sentinel') {
         // 棱镜哨兵：三棱晶核 + 环绕棱片，蓄力时核心裂开

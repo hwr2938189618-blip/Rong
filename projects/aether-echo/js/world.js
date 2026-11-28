@@ -136,6 +136,13 @@
       for (let i = zs.length - 1; i >= 0; i--) {
         const z = zs[i];
         z.life -= dt;
+        if (z.kind === 'web') {
+          if (p && p.alive && U.d2(z.x, z.y, p.x, p.y) < z.r * z.r) {
+            p.webT = 0.25;
+          }
+          if (z.life <= 0) zs.splice(i, 1);
+          continue;
+        }
         z.tickT -= dt;
         if (z.tickT <= 0) {
           z.tickT = z.tick || 0.45;
@@ -415,6 +422,29 @@
         if (z.x < v.x0 - z.r || z.x > v.x1 + z.r || z.y < v.y0 - z.r || z.y > v.y1 + z.r) continue;
         const k = z.life / z.max;
         ctx.save();
+        if (z.kind === 'web') {
+          ctx.translate(z.x, z.y);
+          ctx.globalAlpha = 0.55 * k;
+          ctx.strokeStyle = z.color;
+          ctx.lineWidth = 1.4;
+          for (let wk = 0; wk < 8; wk++) {
+            const wa = wk * U.TAU / 8 + time * 0.15;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(wa) * z.r, Math.sin(wa) * z.r);
+            ctx.stroke();
+          }
+          for (let wr = 0; wr < 3; wr++) {
+            ctx.beginPath();
+            ctx.arc(0, 0, z.r * (0.34 + wr * 0.28), 0, U.TAU);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 0.3 * k;
+          ctx.fillStyle = z.color;
+          ctx.beginPath(); ctx.arc(0, 0, 4, 0, U.TAU); ctx.fill();
+          ctx.restore();
+          continue;
+        }
         if (z.kind === 'beacon') {
           ctx.translate(z.x, z.y);
           ctx.globalCompositeOperation = 'lighter';
