@@ -456,6 +456,7 @@
         '<div>连战最佳 <b>' + (S.bestRush && S.bestRush.time && S.bestRush.size === AE.Data.RUSH_ORDER.length ? U.fmtTime(S.bestRush.time) : '--:--') + '</b></div>' +
         '<div>契约最佳 <b>' + (S.bestPact && S.bestPact.tier ? ('×' + S.bestPact.tier + ' · ' + U.fmtTime(S.bestPact.time)) : '--') + '</b></div>' +
         '<div class="echo">◈ 回响 <b>' + S.echoes + '</b></div>' +
+        '<div class="ver">v' + (AE.Data.VERSION || '1') + '</div>' +
         '</div>' +
         '</div>';
       this.setHTML(html, this._touch || window.innerHeight < 600);
