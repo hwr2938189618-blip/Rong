@@ -26,7 +26,7 @@
     trialFor: -1, trialBuffs: null,
     trialDmgMul: 1, trialDmgTaken: 1, trialSpdMul: 1, trialXpMul: 1,
     trialSpawnMul: 1, trialDashLock: false, trialBossHp: 1,
-    droneKills: 0, echoBoomKills: 0, linkBreaks: 0, lowHpBossKills: 0,
+    droneKills: 0, echoBoomKills: 0, linkBreaks: 0, lowHpBossKills: 0, siphonBossKills: 0,
     stats: { damage: 0 }, result: null
   };
   AE.G = G;
@@ -231,6 +231,7 @@
       if ((G.echoBoomKills || 0) >= 120) unlock('echo_chain');
       if ((G.linkBreaks || 0) >= 40) unlock('unlink40');
       if ((G.lowHpBossKills || 0) >= 1) unlock('lowboss');
+      if ((G.siphonBossKills || 0) >= 1) unlock('siphon_kill');
       if (G.dailyWin) unlock('daily_win');
       if (final && (G.lastRank || 0) === 1) unlock('top1');
       if (runActive && G.player.weapons && AE.Data.RESONANCES) {
@@ -302,7 +303,7 @@
       G.trialCount = 0; G.trialWins = 0; G.trialFor = -1; G.trialBuffs = null;
       G.trialDmgMul = 1; G.trialDmgTaken = 1; G.trialSpdMul = 1; G.trialXpMul = 1;
       G.trialSpawnMul = 1; G.trialDashLock = false; G.trialBossHp = 1;
-      G.droneKills = 0; G.echoBoomKills = 0; G.linkBreaks = 0; G.lowHpBossKills = 0;
+      G.droneKills = 0; G.echoBoomKills = 0; G.linkBreaks = 0; G.lowHpBossKills = 0; G.siphonBossKills = 0;
       G.level = 1; G.xp = 0; G.xpNeed = AE.Data.xpNeed(1);
       G.pending = 0; G.draft = null;
       G.spawnT = 0.6;

@@ -9,7 +9,7 @@
   const D = (g.DATA = g.DATA || {});
   AE.Data = D;
 
-  D.VERSION = '1.98.0';
+  D.VERSION = '1.99.0';
   D.TITLE = '星渊回响';
   D.SUBTITLE = 'AETHER ECHO';
 
@@ -647,7 +647,8 @@
     { id: 'summoner', name: '召唤', color: '#8affc1', desc: '每 6 秒召唤 2 只虚空生物' },
     { id: 'gravity', name: '引力', color: '#9f8bff', desc: '每 7 秒预警后牵引玩家 0.7 秒' },
     { id: 'storm', name: '风暴', color: '#ffd479', desc: '每 8 秒在玩家脚下落下延迟雷击' },
-    { id: 'prism', name: '棱镜', color: '#c9a6ff', desc: '每 9 秒打出旋转三棱激光' }
+    { id: 'prism', name: '棱镜', color: '#c9a6ff', desc: '每 9 秒打出旋转三棱激光' },
+    { id: 'siphon', name: '虹吸', color: '#8affc1', desc: '每秒吸取 430 范围内玩家生命并回复自身' }
   ];
 
   /* 精英怪词缀：死亡掉落对应碎片，拾取获得 8 秒强化 */
@@ -838,7 +839,8 @@
     { id: 'drone200', name: '星织猎手', desc: '单局由星织傀儡击杀 200 个敌人', icon: '✧', color: '#8affc1' },
     { id: 'echo_chain', name: '千响连锁', desc: '单局靠回响烙印的爆炸击杀 120 个敌人', icon: '◉', color: '#9fe8ff' },
     { id: 'unlink40', name: '断链者', desc: '单局击破 40 对共生体', icon: '∞', color: '#9fe8ff' },
-    { id: 'lowboss', name: '背水一战', desc: '生命低于 20% 时击破一名首领', icon: '✸', color: '#ff5c7a' }
+    { id: 'lowboss', name: '背水一战', desc: '生命低于 20% 时击破一名首领', icon: '✸', color: '#ff5c7a' },
+    { id: 'siphon_kill', name: '斩断虹吸', desc: '击破一名带「虹吸」词缀的首领', icon: '⌁', color: '#8affc1' }
   ];
 
   /* ============================================================

@@ -101,6 +101,7 @@
         if (e.affix.id === 'frenzy') { e.speed *= 1.25; e.dmg *= 1.25; }
         else if (e.affix.id === 'aegis') { e.maxHp = Math.round(e.maxHp * 1.25); e.armor += 8; }
         else if (e.affix.id === 'summoner') { e.summonT = 5; }
+        else if (e.affix.id === 'siphon') { e.siphonT = 1.0; }
       }
       e.hp = e.maxHp;
       e.baseSpeed = e.speed;
@@ -1004,6 +1005,32 @@
           if (e.prismT <= 0) { e.prismPhase = 'idle'; e.prismT = 9 / rage; }
         }
       }
+      if (e.affix && e.affix.id === 'siphon') {
+        const sdist = Math.hypot(p.x - e.x, p.y - e.y);
+        const sinRange = sdist < 430;
+        e.siphonT = (e.siphonT === undefined ? 1.0 : e.siphonT) - dt;
+        if (sinRange && G.frame % 3 === 0) {
+          AE.FX.line(e.x, e.y, p.x, p.y, '#8affc1', 0.16, 2.6, true);
+          AE.FX.spark(p.x, p.y, '#8affc1', 1, { spd: 40, life: 0.2, size: 2, add: true });
+        }
+        if (e.siphonT <= 0) {
+          e.siphonT = 1.25 / rage;
+          if (sinRange && p.alive) {
+            const drain = Math.max(2, p.maxHp * 0.022);
+            const dealt = AE.Player.hurt(p, drain, e.x, e.y);
+            if (dealt > 0) {
+              e.hp = Math.min(e.maxHp, e.hp + dealt * 0.8);
+              AE.FX.line(e.x, e.y, p.x, p.y, '#8affc1', 0.28, 4, true);
+              AE.FX.spark(e.x, e.y, '#8affc1', 4, { spd: 120, life: 0.3, size: 2.4, add: true });
+              if (!e.siphonSeen) {
+                e.siphonSeen = true;
+                AE.Game.announce('虹吸 · 远离吸取范围', e.affix.color, 2.0);
+              }
+              AE.Audio.sfx('hurt', { pitch: 1.3 });
+            }
+          }
+        }
+      }
       if (e.enraged) {
         e.speed = (e.baseSpeed || e.def.speed) * 1.25;
       } else if (e.affix && e.affix.id === 'frenzy') {
@@ -1206,6 +1233,7 @@
         if (e.affix) {
           G.affixKills = (G.affixKills || 0) + 1;
           if (e.affix.id === 'prism') G.prismBossKills = (G.prismBossKills || 0) + 1;
+          if (e.affix.id === 'siphon') G.siphonBossKills = (G.siphonBossKills || 0) + 1;
         }
         this.bossDeath(e);
         return;
@@ -2027,6 +2055,26 @@
         ctx.arc(e.x, e.y, 30 + k * 70, 0, U.TAU);
         ctx.stroke();
         ctx.restore();
+      }
+      // 虹吸词缀：范围内的持续吸取束
+      if (e.affix && e.affix.id === 'siphon') {
+        const pl = AE.G.player;
+        const sd = Math.hypot(pl.x - e.x, pl.y - e.y);
+        if (sd < 430 && pl.alive) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.32 + Math.sin(time * 7) * 0.12;
+          ctx.strokeStyle = '#8affc1';
+          ctx.lineWidth = 3 + Math.sin(time * 5);
+          ctx.setLineDash([10, 8]);
+          ctx.lineDashOffset = -time * 60;
+          ctx.beginPath();
+          ctx.moveTo(e.x, e.y);
+          ctx.lineTo(pl.x, pl.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
       }
       const flash = e.flash > 0;
       const col = e.color;
