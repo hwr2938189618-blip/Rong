@@ -9,7 +9,7 @@
   const D = (g.DATA = g.DATA || {});
   AE.Data = D;
 
-  D.VERSION = '1.88.0';
+  D.VERSION = '1.89.0';
   D.TITLE = '星渊回响';
   D.SUBTITLE = 'AETHER ECHO';
 
@@ -449,6 +449,11 @@
       id: 'ignite', name: '引燃', icon: '✹', color: '#ff9f68',
       desc: function (l) { return '命中时 ' + (l * 8) + '% 概率点燃敌人 2.5 秒'; },
       apply: function (p, l) { p.igniteChance += 0.08; }
+    },
+    {
+      id: 'refractplating', name: '棱镜镀层', icon: '◇', color: '#c9a6ff',
+      desc: function (l) { return '折射与弹射伤害 +' + (l * 8) + '%'; },
+      apply: function (p, l) { p.refractMul = (p.refractMul || 1) + 0.08; }
     }
   ];
   D.PASSIVE_MAP = {};
