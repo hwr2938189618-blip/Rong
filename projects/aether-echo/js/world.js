@@ -415,6 +415,34 @@
         if (z.x < v.x0 - z.r || z.x > v.x1 + z.r || z.y < v.y0 - z.r || z.y > v.y1 + z.r) continue;
         const k = z.life / z.max;
         ctx.save();
+        if (z.kind === 'beacon') {
+          ctx.translate(z.x, z.y);
+          ctx.globalCompositeOperation = 'lighter';
+          AE.FX.glow(ctx, 0, 0, z.r * 1.05, z.color, 0.24 * k);
+          const pulse = (time * 2.2) % 1;
+          ctx.globalAlpha = (1 - pulse) * 0.5 * k;
+          ctx.strokeStyle = z.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, z.r * (0.28 + pulse * 0.66), 0, U.TAU);
+          ctx.stroke();
+          const bg = ctx.createLinearGradient(0, -128, 0, 14);
+          bg.addColorStop(0, AE.FX.alpha(z.color, 0));
+          bg.addColorStop(0.55, AE.FX.alpha(z.color, 0.55 * k));
+          bg.addColorStop(1, AE.FX.alpha('#ffffff', 0.75 * k));
+          ctx.globalAlpha = 0.8 * k;
+          ctx.fillStyle = bg;
+          ctx.fillRect(-4, -128, 8, 142);
+          ctx.fillStyle = AE.FX.alpha(z.color, 0.85 * k);
+          ctx.beginPath();
+          ctx.moveTo(0, -18); ctx.lineTo(9, 0); ctx.lineTo(0, 18); ctx.lineTo(-9, 0);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,' + (0.7 * k).toFixed(2) + ')';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(0, 0, z.r * 0.2, 0, U.TAU); ctx.stroke();
+          ctx.restore();
+          continue;
+        }
         ctx.globalCompositeOperation = 'lighter';
         AE.FX.glow(ctx, z.x, z.y, z.r * 1.1, z.color, 0.24 * k);
         // 旋转的引力环

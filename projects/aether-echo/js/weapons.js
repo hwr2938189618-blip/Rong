@@ -248,6 +248,25 @@
           AE.FX.ring(p.x, p.y, def.color, 4, 30, 0.2, 2);
           break;
         }
+        case 'beacon': {
+          const target = W.nearestEnemies(p.x, p.y, 1, 760)[0];
+          let cx, cy;
+          if (target) { cx = target.x; cy = target.y; }
+          else { cx = p.x + Math.cos(p.aimAngle) * 260; cy = p.y + Math.sin(p.aimAngle) * 260; }
+          const C = AE.Data.CONST;
+          cx = U.clamp(cx, 40, C.WORLD_W - 40);
+          cy = U.clamp(cy, 40, C.WORLD_H - 40);
+          AE.World.addZone({
+            kind: 'beacon', x: cx, y: cy, r: s.radius * p.areaMul,
+            life: s.duration, max: s.duration, dmg: s.dmg, tick: s.tick,
+            tickT: 0.1, pull: s.pull || 0, color: def.color,
+            dmgMul: p.dmgMul, critChance: p.crit, critDmg: p.critDmg
+          });
+          AE.Audio.sfx('well', { pitch: 1.18 });
+          AE.FX.ring(cx, cy, def.color, 8, s.radius, 0.45, 3);
+          AE.FX.spark(cx, cy, def.color, 14, { spd: 220, life: 0.45, size: 3 });
+          break;
+        }
         case 'well': {
           const target = W.nearestEnemies(p.x, p.y, 1, 760)[0];
           let cx, cy;

@@ -9,7 +9,7 @@
   const D = (g.DATA = g.DATA || {});
   AE.Data = D;
 
-  D.VERSION = '1.89.0';
+  D.VERSION = '1.90.0';
   D.TITLE = '星渊回响';
   D.SUBTITLE = 'AETHER ECHO';
 
@@ -187,6 +187,24 @@
       }
     },
     {
+      id: 'beacon', name: '虚空灯塔', icon: '⌖', color: '#8affc1', tag: '阵地',
+      intro: '在敌群中心投放灯塔，周期性脉冲撕裂范围内的敌人。',
+      levels: [
+        { dmg: 14, cd: 5.0, radius: 105, duration: 3.4, tick: 0.55 },
+        { dmg: 18, cd: 4.8, radius: 110, duration: 3.5, tick: 0.52 },
+        { dmg: 18, cd: 4.6, radius: 120, duration: 3.6, tick: 0.50 },
+        { dmg: 24, cd: 4.4, radius: 130, duration: 3.8, tick: 0.48 },
+        { dmg: 24, cd: 4.2, radius: 140, duration: 4.0, tick: 0.46 },
+        { dmg: 30, cd: 4.0, radius: 150, duration: 4.2, tick: 0.44 },
+        { dmg: 30, cd: 3.8, radius: 158, duration: 4.4, tick: 0.42 },
+        { dmg: 38, cd: 3.6, radius: 165, duration: 4.6, tick: 0.40 }
+      ],
+      evolved: {
+        name: '深渊灯塔', icon: '✺', dmg: 55, cd: 2.8, radius: 200,
+        duration: 5.0, tick: 0.34, pull: 60, note: '持续脉冲并牵引周围敌人'
+      }
+    },
+    {
       id: 'well', name: '引力奇点', icon: '◉', color: '#9f8bff',
       tag: '控场', intro: '在敌群中心撕开引力井，持续牵引并撕裂其中的敌人。',
       levels: [
@@ -340,6 +358,11 @@
       id: 'prismrefract', name: '万棱同调', color: '#c9a6ff',
       weapons: ['refract', 'prism'], dmg: 1.18,
       desc: '棱镜折射与破碎明光伤害 +18%'
+    },
+    {
+      id: 'beaconwell', name: '深渊灯塔', color: '#8affc1',
+      weapons: ['beacon', 'well'], dmg: 1.18,
+      desc: '虚空灯塔与引力奇点伤害 +18%'
     }
   ];
 
@@ -382,6 +405,10 @@
     if (def.id === 'refract') {
       if (s.bounces) parts.push('折射 ' + s.bounces);
       if (s.jumpRange) parts.push('跳跃 ' + s.jumpRange);
+    }
+    if (def.id === 'beacon') {
+      parts.push('半径 ' + Math.round(s.radius));
+      parts.push('持续 ' + s.duration + 's');
     }
     return parts.join(' · ');
   };
@@ -746,7 +773,7 @@
     { id: 'top1', name: '榜首', desc: '本地排行榜登顶', icon: '☗', color: '#ffd479' },
     { id: 'resonance2', name: '共鸣回响', desc: '单局同时激活 2 组武器共鸣', icon: '✧', color: '#7df9ff' },
     { id: 'resonance3', name: '三重协奏', desc: '单局同时激活 3 组武器共鸣', icon: '❖', color: '#b388ff' },
-    { id: 'evolve12', name: '万象归一', desc: '解锁全部 13 种武器进化', icon: '✺', color: '#ffd479' },
+    { id: 'evolve12', name: '万象归一', desc: '解锁全部 14 种武器进化', icon: '✺', color: '#ffd479' },
     { id: 'relic26', name: '万象遗珍', desc: '收集全部 27 件遗物', icon: '❖', color: '#b388ff' },
     { id: 'allchar', name: '全员集结', desc: '解锁全部角色', icon: '✺', color: '#7df9ff' },
     { id: 'bounty_chain', name: '三环全破', desc: '单局完成三环悬赏链', icon: '◇', color: '#ffd479' },
