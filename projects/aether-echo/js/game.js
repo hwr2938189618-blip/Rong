@@ -176,9 +176,15 @@
       const unlock = function (id) {
         if (S.achievements.indexOf(id) >= 0) return;
         S.achievements.push(id);
-        AE.Save.save();
         const a = list.filter(function (x) { return x.id === id; })[0];
-        if (a && AE.UI) AE.UI.toast('成就解锁 · ' + a.name, a.color || '#ffd479');
+        const reward = 10;
+        S.echoes = (S.echoes || 0) + reward;
+        S.totalEchoes = (S.totalEchoes || 0) + reward;
+        AE.Save.save();
+        if (AE.UI && AE.UI.toast) {
+          AE.UI.toast('成就解锁 · ' + (a ? a.name : id) + ' · +' + reward + ' 回响',
+            (a && a.color) || '#ffd479');
+        }
         if (AE.Audio) AE.Audio.sfx('evolve');
       };
       if (totalKills >= 1) unlock('first_blood');

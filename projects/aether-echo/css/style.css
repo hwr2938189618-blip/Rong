@@ -768,6 +768,7 @@ html, body {
 .ach.locked .ach-icon { color: var(--dim2); border-color: var(--line); background: transparent; }
 .ach-name { font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; }
 .ach-desc { font-size: 10px; color: var(--dim2); margin-top: 2px; }
+.ach-reward { font-size: 9px; color: var(--gold); margin-top: 2px; letter-spacing: 0.06em; }
 .empty { width: 100%; text-align: center; padding: 18px; color: var(--dim2); font-size: 11px; border: 1px dashed var(--line); border-radius: 12px; }
 
 .run-list { display: flex; flex-direction: column; gap: 5px; width: 100%; }

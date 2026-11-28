@@ -923,7 +923,8 @@
         const has = got.indexOf(a.id) >= 0;
         return '<div class="ach ' + (has ? 'got' : 'locked') + '" style="--c:' + a.color + '">' +
           '<span class="ach-icon">' + (has ? a.icon : '?') + '</span>' +
-          '<div><div class="ach-name">' + a.name + '</div><div class="ach-desc">' + a.desc + '</div></div>' +
+          '<div><div class="ach-name">' + a.name + '</div><div class="ach-desc">' + a.desc + '</div>' +
+          '<div class="ach-reward">+10 回响</div></div>' +
           '</div>';
       }).join('');
       const runs = (S.bestRuns || []).map(function (r, i) {
