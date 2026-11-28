@@ -9,7 +9,7 @@
   const D = (g.DATA = g.DATA || {});
   AE.Data = D;
 
-  D.VERSION = '1.96.0';
+  D.VERSION = '1.97.0';
   D.TITLE = '星渊回响';
   D.SUBTITLE = 'AETHER ECHO';
 
@@ -577,6 +577,10 @@
     webber: {
       name: '虚空织网者', hp: 96, speed: 52, dmg: 7, r: 15, xp: 5,
       color: '#c9b6ff', shape: 'webber', behavior: 'webber'
+    },
+    twin: {
+      name: '共生体', hp: 72, speed: 82, dmg: 10, r: 13, xp: 4,
+      color: '#9fe8ff', shape: 'twin', behavior: 'twin', link: true
     }
   };
 
@@ -589,8 +593,8 @@
     { t: 175, w: { crawler: 6, stalker: 4, spitter: 3, bloater: 2, bulwark: 2 } },
     { t: 235, w: { crawler: 6, stalker: 4, spitter: 3, bloater: 2, bulwark: 2, splitter: 2, mender: 2 } },
     { t: 300, w: { crawler: 5, stalker: 5, spitter: 3, bloater: 2, bulwark: 3, splitter: 3, mender: 2, charger: 3 } },
-    { t: 380, w: { crawler: 4, stalker: 5, spitter: 4, bloater: 2, bulwark: 3, splitter: 3, wisp: 3, mender: 3, charger: 3, priest: 1, binder: 2, screamer: 1, sentinel: 1 } },
-    { t: 470, w: { crawler: 4, stalker: 5, spitter: 4, bloater: 3, bulwark: 4, splitter: 4, wisp: 4, mender: 3, charger: 4, priest: 2, binder: 2, screamer: 2, gorger: 1, sentinel: 2, webber: 2 } }
+    { t: 380, w: { crawler: 4, stalker: 5, spitter: 4, bloater: 2, bulwark: 3, splitter: 3, wisp: 3, mender: 3, charger: 3, priest: 1, binder: 2, screamer: 1, sentinel: 1, twin: 2 } },
+    { t: 470, w: { crawler: 4, stalker: 5, spitter: 4, bloater: 3, bulwark: 4, splitter: 4, wisp: 4, mender: 3, charger: 4, priest: 2, binder: 2, screamer: 2, gorger: 1, sentinel: 2, webber: 2, twin: 3 } }
   ];
 
   /* ============================================================
@@ -776,6 +780,7 @@
     '同时携带脉冲 + 相位链、环刃 + 引力井等组合会触发武器共鸣。',
     '棱镜折射会在敌人之间弹射，敌群越密收益越高。',
     '回响烙印会给敌人打上青色标记，带标记的敌人死亡时连锁炸开。',
+    '共生体会成对出现，链接期间减伤；先击破一只，另一只会短暂眩晕并变得脆弱。',
     '织星者的傀儡会自动开火，闪避后 2.5 秒进入超频，穿透也会 +1。',
     'BOSS 的行动都有前摇，提前绕开。'
   ];
@@ -826,7 +831,8 @@
     { id: 'trial_boss', name: '试炼胜者', desc: '带着试炼代价击破一名首领', icon: '⛨', color: '#ffd479' },
     { id: 'trial_triple', name: '三重抵押', desc: '单局接受 3 次深渊试炼', icon: '❖', color: '#b388ff' },
     { id: 'drone200', name: '星织猎手', desc: '单局由星织傀儡击杀 200 个敌人', icon: '✧', color: '#8affc1' },
-    { id: 'echo_chain', name: '千响连锁', desc: '单局靠回响烙印的爆炸击杀 120 个敌人', icon: '◉', color: '#9fe8ff' }
+    { id: 'echo_chain', name: '千响连锁', desc: '单局靠回响烙印的爆炸击杀 120 个敌人', icon: '◉', color: '#9fe8ff' },
+    { id: 'unlink40', name: '断链者', desc: '单局击破 40 对共生体', icon: '∞', color: '#9fe8ff' }
   ];
 
   /* ============================================================

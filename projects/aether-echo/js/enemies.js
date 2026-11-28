@@ -50,6 +50,20 @@
       if (e.behavior === 'wisp') { e.mode = 'orbit'; e.modeT = U.rnd(1.2, 2.4); }
       if (e.behavior === 'charger') { e.mode = 'idle'; e.modeT = U.rnd(1.2, 2.2); }
       this.list.push(e);
+      // 共生体：成对生成并互相链接，链接期间双方减伤
+      if (def.link && !opts.noPair) {
+        const pa = Math.random() * U.TAU;
+        const partner = this.spawn(typeId,
+          U.clamp(x + Math.cos(pa) * 54, 30, D.CONST.WORLD_W - 30),
+          U.clamp(y + Math.sin(pa) * 54, 30, D.CONST.WORLD_H - 30),
+          { silent: true, noPair: true, hpMul: opts.hpMul });
+        if (partner) {
+          e.linkPartner = partner;
+          partner.linkPartner = e;
+          e.linkMul = 0.72;
+          partner.linkMul = 0.72;
+        }
+      }
       if (!opts.silent) {
         AE.FX.ring(x, y, e.color, 2, e.r * 2.4, 0.35, 1.5);
         AE.FX.spark(x, y, e.color, elite ? 18 : 5, { spd: 120, life: 0.35, size: 2 });
@@ -125,6 +139,7 @@
         }
         e.orbCd = Math.max(0, e.orbCd - dt);
         e.stun = Math.max(0, e.stun - dt);
+        if (e.linkBrokenT > 0) e.linkBrokenT = Math.max(0, e.linkBrokenT - dt);
         if (e.echoMark) {
           e.echoMark.t -= dt;
           if (e.echoMark.t <= 0) e.echoMark = null;
@@ -176,6 +191,23 @@
         const wob = Math.sin(e.t * 5.5 + e.phase) * 0.75;
         mx = nx * Math.cos(wob) - ny * Math.sin(wob);
         my = nx * Math.sin(wob) + ny * Math.cos(wob);
+      } else if (e.behavior === 'twin') {
+        const lp = e.linkPartner;
+        if (lp && lp.alive) {
+          const pdx = lp.x - e.x, pdy = lp.y - e.y;
+          const pd = Math.hypot(pdx, pdy) || 1;
+          if (pd > 160) {
+            mx = pdx / pd; my = pdy / pd;
+            sp *= 1.08;
+          } else {
+            const sway = Math.sin(e.t * 1.7 + e.phase) * 0.55;
+            mx = nx * Math.cos(sway) - ny * Math.sin(sway);
+            my = nx * Math.sin(sway) + ny * Math.cos(sway);
+            sp *= 0.92;
+          }
+        } else {
+          sp *= 1.12;
+        }
       } else if (e.behavior === 'ranged') {
         if (d > 310) { mx = nx; my = ny; }
         else if (d < 210) { mx = -nx; my = -ny; }
@@ -1054,6 +1086,9 @@
       let dmg = amount;
       const G0 = AE.G;
       const pl0 = G0.player;
+      // 共生体：链接期间双方减伤，链接被击破后短暂脆弱
+      if (e.linkPartner && e.linkPartner.alive) dmg *= (e.linkMul || 0.72);
+      if ((e.linkBrokenT || 0) > 0) dmg *= 1.25;
       // 连杀增伤：最高 +35%（溅射递归不重复计算）
       if (G0.combo > 0 && !(opts && opts.noCombo)) dmg *= 1 + Math.min(0.35, G0.combo * 0.006);
       // 深渊试炼：本场输出加成（同样随溅射递归排除，避免重复叠乘）
@@ -1191,6 +1226,17 @@
             echoDepth: (opts.echoDepth || 0) + 1
           });
         }
+      }
+      // 共生体：一只死亡即断链，另一只眩晕并短暂脆弱
+      if (e.linkPartner && e.linkPartner.alive) {
+        const lp = e.linkPartner;
+        lp.linkPartner = null;
+        lp.linkBrokenT = 3;
+        lp.stun = Math.max(lp.stun || 0, 1.0);
+        G.linkBreaks = (G.linkBreaks || 0) + 1;
+        AE.FX.line(e.x, e.y, lp.x, lp.y, '#9fe8ff', 0.4, 3, true);
+        AE.FX.ring(lp.x, lp.y, '#ff7b93', 6, lp.r + 28, 0.45, 2.6);
+        AE.Audio.sfx('arc', { pitch: 0.78 });
       }
       AE.Game.addCombo(1, 2.6);
       // 遗物：吸血符文 / 爆裂回响
@@ -1534,6 +1580,34 @@
         ctx.restore();
       }
 
+      // 共生链接：与同伴之间的能量束（每对只画一次）
+      if (e.linkPartner && e.linkPartner.alive && e.id < e.linkPartner.id) {
+        const lp2 = e.linkPartner;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = alpha * (0.6 + Math.sin(time * 5 + e.id) * 0.16);
+        ctx.strokeStyle = '#9fe8ff';
+        ctx.lineWidth = 2.3;
+        ctx.setLineDash([7, 6]);
+        ctx.lineDashOffset = -time * 34;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(lp2.x - e.x, lp2.y - e.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+      // 破链脆弱：红色闪烁环
+      if ((e.linkBrokenT || 0) > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = alpha * (0.3 + Math.sin(time * 16) * 0.18);
+        ctx.strokeStyle = '#ff7b93';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(0, 0, e.r + 7, 0, U.TAU); ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.scale(sc, sc);
       ctx.rotate(e.rot + (e.elite ? time * 0.4 : 0));
 
@@ -1619,6 +1693,34 @@
         }
         ctx.fillStyle = col;
         ctx.beginPath(); ctx.arc(0, 0, e.r * 0.22, 0, U.TAU); ctx.fill();
+      } else if (s === 'twin') {
+        // 共生体：双叶腔体 + 中间链接桥
+        ctx.fillStyle = flash ? 'rgba(255,236,246,0.72)' : '#0b2033';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        for (let k = -1; k <= 1; k += 2) {
+          ctx.beginPath();
+          ctx.arc(k * e.r * 0.55, 0, e.r * 0.62, 0, U.TAU);
+          ctx.fill(); ctx.stroke();
+        }
+        ctx.strokeStyle = AE.FX.alpha(col, 0.85);
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-e.r * 0.2, 0);
+        ctx.lineTo(e.r * 0.2, 0);
+        ctx.stroke();
+        ctx.fillStyle = col;
+        for (let k = -1; k <= 1; k += 2) {
+          ctx.beginPath();
+          ctx.arc(k * e.r * 0.55, 0, e.r * 0.2, 0, U.TAU);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#eafcff';
+        for (let k = -1; k <= 1; k += 2) {
+          ctx.beginPath();
+          ctx.arc(k * e.r * 0.55, 0, e.r * 0.08, 0, U.TAU);
+          ctx.fill();
+        }
       } else if (s === 'bulwark') {
         ctx.fillStyle = flash ? 'rgba(255,236,246,0.72)' : '#1b1030';
         ctx.strokeStyle = col; ctx.lineWidth = 2.4;
