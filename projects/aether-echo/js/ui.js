@@ -746,6 +746,7 @@
         '<div class="result-cell"><span>评级</span><b class="grade-' + (r.grade || 'C') + '">' + (r.grade || 'C') + '</b></div>' +
         '<div class="result-cell"><span>评分</span><b>' + U.fmtNum(r.score || 0) + '</b></div>' +
         '<div class="result-cell"><span>最高连杀</span><b>' + (r.maxCombo || 0) + '</b></div>' +
+        (r.droneKills ? '<div class="result-cell"><span>傀儡击杀</span><b>' + r.droneKills + '</b></div>' : '') +
         '</div>' +
         '<div class="score-badge' + (r.rank === 1 ? ' top' : '') + '">' +
         (r.rank ? '本地排行 #' + r.rank + (r.rank === 1 ? ' · 登顶' : '') : '本地排行未入榜') +

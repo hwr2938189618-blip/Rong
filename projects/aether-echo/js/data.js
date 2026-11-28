@@ -9,7 +9,7 @@
   const D = (g.DATA = g.DATA || {});
   AE.Data = D;
 
-  D.VERSION = '1.94.0';
+  D.VERSION = '1.95.0';
   D.TITLE = '星渊回响';
   D.SUBTITLE = 'AETHER ECHO';
 
@@ -689,6 +689,13 @@
       start: 'refract', color: '#c9a6ff', refractChance: 0.22,
       intro: '把每一次命中都折成第二道光线，闪避后短暂进入全反射。',
       perk: '命中 22% 概率折射 55% 伤害 · 闪避后 3 秒折射率翻倍'
+    },
+    {
+      id: 'weaver', name: '织星者', title: 'STAR WEAVER', cost: 820,
+      hp: 90, speed: 236, dmgMul: 0.96, armor: 1, crit: 0.03, xpMul: 1.0,
+      start: 'seek', color: '#8affc1', drone: true,
+      intro: '把星屑织成一只紧跟身后的傀儡，自己专心走位。',
+      perk: '傀儡自动攻击 · 闪避后 2.5 秒超频（射速翻倍、穿透 +1）· 武器伤害 -4%'
     }
   ];
   D.CHAR_MAP = {};
@@ -704,7 +711,8 @@
     devourer: { name: '星神·噬星', color: '#ff7fb0', cadence: 0.55, aura: 195, reduce: 0.50, drain: true },
     ember: { name: '星神·灼世', color: '#ff9f68', cadence: 0.50, aura: 215, reduce: 0.60, burn: true },
     chrono: { name: '星神·时隙', color: '#9f8bff', cadence: 0.34, aura: 190, reduce: 0.52 },
-    refractor: { name: '星神·折光', color: '#c9a6ff', cadence: 0.40, aura: 195, reduce: 0.50 }
+    refractor: { name: '星神·折光', color: '#c9a6ff', cadence: 0.40, aura: 195, reduce: 0.50 },
+    weaver: { name: '星神·织星', color: '#8affc1', cadence: 0.38, aura: 205, reduce: 0.52 }
   };
 
   /* ============================================================
@@ -739,6 +747,7 @@
     '虚空织网者会在地面铺减速蛛网，绕开网区再输出。',
     '同时携带脉冲 + 相位链、环刃 + 引力井等组合会触发武器共鸣。',
     '棱镜折射会在敌人之间弹射，敌群越密收益越高。',
+    '织星者的傀儡会自动开火，闪避后 2.5 秒进入超频，穿透也会 +1。',
     'BOSS 的行动都有前摇，提前绕开。'
   ];
 
@@ -786,7 +795,8 @@
     { id: 'prism_hunter', name: '棱镜猎手', desc: '击破一名带「棱镜」词缀的首领', icon: '◈', color: '#9f8bff' },
     { id: 'trial_first', name: '以身试炼', desc: '接受一次深渊试炼', icon: '⟡', color: '#ff8fa3' },
     { id: 'trial_boss', name: '试炼胜者', desc: '带着试炼代价击破一名首领', icon: '⛨', color: '#ffd479' },
-    { id: 'trial_triple', name: '三重抵押', desc: '单局接受 3 次深渊试炼', icon: '❖', color: '#b388ff' }
+    { id: 'trial_triple', name: '三重抵押', desc: '单局接受 3 次深渊试炼', icon: '❖', color: '#b388ff' },
+    { id: 'drone200', name: '星织猎手', desc: '单局由星织傀儡击杀 200 个敌人', icon: '✧', color: '#8affc1' }
   ];
 
   /* ============================================================

@@ -248,7 +248,7 @@
           b.hitIds.push(e.id);
           const crit = Math.random() < (b.critChance || 0);
           const dmg = b.dmg * (crit ? (b.critDmg || 1.8) : 1);
-          En.damage(e, dmg, { crit: crit });
+          En.damage(e, dmg, { crit: crit, src: b.src });
           e.kx = (e.kx || 0) + b.vx * 0.018;
           e.ky = (e.ky || 0) + b.vy * 0.018;
           AE.FX.spark(b.x, b.y, b.color, crit ? 8 : 4, {
@@ -618,6 +618,16 @@
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.moveTo(4, 0); ctx.lineTo(0, -2.6); ctx.lineTo(-2.5, 0); ctx.lineTo(0, 2.6);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        } else if (b.kind === 'drone') {
+          const ang = Math.atan2(b.vy, b.vx);
+          if (!lowFx) AE.FX.glow(ctx, b.x, b.y, 16, b.color, 0.72);
+          ctx.save();
+          ctx.translate(b.x, b.y); ctx.rotate(ang + time * 2.4);
+          ctx.fillStyle = '#eafff2';
+          ctx.beginPath();
+          ctx.moveTo(6.5, 0); ctx.lineTo(0, -3.4); ctx.lineTo(-4.5, 0); ctx.lineTo(0, 3.4);
           ctx.closePath(); ctx.fill();
           ctx.restore();
         } else if (b.kind === 'shard') {

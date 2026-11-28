@@ -238,9 +238,9 @@ html, body {
 .menu-hint b { color: var(--dim); font-weight: 600; }
 .char-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  width: min(1040px, 100%);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  width: min(1180px, 100%);
 }
 .char-card {
   --c: var(--cyan);
@@ -249,13 +249,13 @@ html, body {
   background: linear-gradient(180deg, rgba(17, 25, 48, 0.82), rgba(7, 11, 22, 0.88));
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 12px 14px 12px 16px;
+  padding: 10px 12px 10px 14px;
   color: var(--ink);
   cursor: pointer;
   position: relative;
   overflow: hidden;
   transition: 0.18s;
-  min-height: 118px;
+  min-height: 104px;
   display: flex; flex-direction: column; gap: 3px;
 }
 .char-card::before {
@@ -268,11 +268,11 @@ html, body {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent), 0 10px 34px rgba(0, 0, 0, 0.42), inset 0 0 30px color-mix(in srgb, var(--c) 8%, transparent);
 }
 .char-card.locked { opacity: 0.72; }
-.char-card .char-name { font-size: 17px; font-weight: 800; letter-spacing: 0.06em; }
-.char-card .char-title { font-size: 9px; letter-spacing: 0.22em; color: var(--dim2); }
+.char-card .char-name { font-size: 15px; font-weight: 800; letter-spacing: 0.04em; }
+.char-card .char-title { font-size: 8px; letter-spacing: 0.18em; color: var(--dim2); }
 .char-card .char-perk {
-  font-size: 11.5px; color: var(--dim); margin-top: 6px; line-height: 1.5;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 10.5px; color: var(--dim); margin-top: 5px; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .char-card .char-state {
   position: absolute; right: 10px; top: 10px;
@@ -1046,8 +1046,8 @@ body.reduce-motion *::after {
   .screen { padding-bottom: 10px; }
   .menu-screen { height: auto; min-height: 100%; }
   .brand-title { font-size: clamp(30px, 5vw, 44px); }
-  /* 横屏矮屏：九名角色压成三列，避免开始按钮被挤到屏幕外 */
-  .char-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  /* 横屏矮屏：十名角色压成四列，避免开始按钮被挤到屏幕外 */
+  .char-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .char-card { min-height: 58px; padding: 8px 11px; }
   .char-card .char-name { font-size: 13px; }
   .char-card .char-cost { font-size: 9px; }

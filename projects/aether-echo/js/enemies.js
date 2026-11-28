@@ -1167,6 +1167,7 @@
         return;
       }
       G.kills++;
+      if (opts.src === 'drone') G.droneKills = (G.droneKills || 0) + 1;
       AE.Game.addCombo(1, 2.6);
       // 遗物：吸血符文 / 爆裂回响
       const pl = G.player;

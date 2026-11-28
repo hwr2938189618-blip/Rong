@@ -42,6 +42,7 @@
         beamWidth: 1, beamGuard: false, channeling: false,
         orbitBonus: 0, beamLeech: false,
         killStacks: 0, stackBonus: 0,
+        drone: null, droneKills: 0,
         revives: lv('revive'),
         level: 1, xp: 0, xpNeed: D.xpNeed(1),
         weapons: [], passives: {}, passiveCount: 0,
@@ -57,6 +58,9 @@
       };
       p.hp = p.maxHp;
       p.aimX = p.x + 100; p.aimY = p.y;
+      if (char.drone) {
+        p.drone = { x: p.x - 46, y: p.y, a: Math.PI, cd: 0.3, overT: 0, aim: 0 };
+      }
       Player.addWeapon(p, char.start, 1, true);
       return p;
     },
@@ -367,6 +371,10 @@
           p.refractBoostT = 3;
           AE.FX.ring(p.x, p.y, '#c9a6ff', 5, 56, 0.4, 2.2);
         }
+        if (p.drone) {
+          p.drone.overT = 2.5;
+          AE.FX.ring(p.drone.x, p.drone.y, '#8affc1', 4, 48, 0.4, 2.4);
+        }
         AE.Audio.sfx('dash');
         AE.FX.ring(p.x, p.y, p.char.color, 6, 46, 0.35, 2);
         AE.FX.spark(p.x, p.y, p.char.color, 8, { spd: 160, life: 0.35, size: 2.4 });
@@ -374,6 +382,90 @@
 
       p.x = U.clamp(p.x, 24, AE.Data.CONST.WORLD_W - 24);
       p.y = U.clamp(p.y, 24, AE.Data.CONST.WORLD_H - 24);
+      this.updateDrone(p, dt);
+    },
+
+    /* 星织傀儡：跟随玩家的浮游炮，自动锁定最近敌人开火 */
+    updateDrone: function (p, dt) {
+      const d = p.drone;
+      if (!d) return;
+      d.overT = Math.max(0, (d.overT || 0) - dt);
+      d.a += dt * 1.15;
+      const tx = p.x + Math.cos(d.a) * 46;
+      const ty = p.y + Math.sin(d.a) * 38 - 8;
+      const k = Math.min(1, dt * 9);
+      d.x += (tx - d.x) * k;
+      d.y += (ty - d.y) * k;
+      d.cd = Math.max(0, (d.cd || 0) - dt);
+      if (d.cd > 0) return;
+      const target = AE.Enemies.nearestTo ? AE.Enemies.nearestTo(d.x, d.y, 470) : null;
+      if (!target) { d.cd = 0.12; return; }
+      const over = (d.overT || 0) > 0;
+      d.cd = over ? 0.30 : 0.55;
+      const ang = Math.atan2(target.y - d.y, target.x - d.x);
+      d.aim = ang;
+      const dmg = (9 + p.level * 2.6) * p.dmgMul * (over ? 1.25 : 1);
+      AE.World.addBullet({
+        x: d.x, y: d.y,
+        vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760,
+        r: 4.2, dmg: dmg, life: 1.3, color: '#8affc1',
+        kind: 'drone', pierce: over ? 1 : 0, src: 'drone',
+        critChance: p.crit * 0.6, critDmg: p.critDmg, hitIds: []
+      });
+      AE.FX.ring(d.x, d.y, '#8affc1', 2, 22, 0.2, 1.6);
+    },
+
+    /* 傀儡建模：小三角浮游炮 + 内核 + 与玩家的能量脐带 */
+    drawDrone: function (ctx, p, t) {
+      const d = p.drone;
+      if (!d) return;
+      const over = (d.overT || 0) > 0;
+      const col = over ? '#d9ffe9' : '#8affc1';
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      // 脐带
+      ctx.strokeStyle = AE.FX.alpha(col, over ? 0.5 : 0.26);
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 5]);
+      ctx.lineDashOffset = -t * 22;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(d.x, d.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // 机体
+      AE.FX.glow(ctx, d.x, d.y, over ? 30 : 22, col, over ? 0.8 : 0.55);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.translate(d.x, d.y);
+      const bob = Math.sin(t * 4.2) * 1.6;
+      ctx.rotate(d.aim || 0);
+      ctx.fillStyle = over ? 'rgba(24,64,52,0.95)' : '#0d2b28';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = over ? 2 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(10, 0 + bob * 0.2);
+      ctx.lineTo(-6, -7 + bob * 0.2);
+      ctx.lineTo(-3, 0 + bob * 0.2);
+      ctx.lineTo(-6, 7 + bob * 0.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = over ? '#eafff2' : '#bfffe0';
+      ctx.beginPath();
+      ctx.arc(0, bob * 0.2, over ? 2.6 : 2, 0, U.TAU);
+      ctx.fill();
+      ctx.restore();
+      // 超频外环（普通混合）
+      if (over) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = 'rgba(217,255,233,0.7)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, 13 + Math.sin(t * 8) * 2, 0, U.TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
     },
 
     /* 星核爆发：清屏大招，消耗 100 点星核能量 */
@@ -574,6 +666,7 @@
     },
 
     draw: function (ctx, p) {
+      if (p.drone) this.drawDrone(ctx, p, p.t);
       if (p.avatarT > 0) { this.drawAvatar(ctx, p, p.t); return; }
       const t = p.t;
       const col = p.char.color;

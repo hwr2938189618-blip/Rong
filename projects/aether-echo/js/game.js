@@ -26,6 +26,7 @@
     trialFor: -1, trialBuffs: null,
     trialDmgMul: 1, trialDmgTaken: 1, trialSpdMul: 1, trialXpMul: 1,
     trialSpawnMul: 1, trialDashLock: false, trialBossHp: 1,
+    droneKills: 0,
     stats: { damage: 0 }, result: null
   };
   AE.G = G;
@@ -225,6 +226,7 @@
       if ((G.trialCount || 0) >= 1) unlock('trial_first');
       if ((G.trialWins || 0) >= 1) unlock('trial_boss');
       if ((G.trialCount || 0) >= 3) unlock('trial_triple');
+      if ((G.droneKills || 0) >= 200) unlock('drone200');
       if (G.dailyWin) unlock('daily_win');
       if (final && (G.lastRank || 0) === 1) unlock('top1');
       if (runActive && G.player.weapons && AE.Data.RESONANCES) {
@@ -296,6 +298,7 @@
       G.trialCount = 0; G.trialWins = 0; G.trialFor = -1; G.trialBuffs = null;
       G.trialDmgMul = 1; G.trialDmgTaken = 1; G.trialSpdMul = 1; G.trialXpMul = 1;
       G.trialSpawnMul = 1; G.trialDashLock = false; G.trialBossHp = 1;
+      G.droneKills = 0;
       G.level = 1; G.xp = 0; G.xpNeed = AE.Data.xpNeed(1);
       G.pending = 0; G.draft = null;
       G.spawnT = 0.6;
@@ -1578,7 +1581,8 @@
           return d ? d.name : id;
         }),
         pactMult: G.pactMult || 1, pactNew: pactNew, pactBest: pactBest,
-        trials: { count: G.trialCount || 0, wins: G.trialWins || 0 }
+        trials: { count: G.trialCount || 0, wins: G.trialWins || 0 },
+        droneKills: G.droneKills || 0
       };
       G.state = victory ? 'victory' : 'gameover';
       AE.RNG.restore();
@@ -1772,6 +1776,13 @@
         ctx.globalAlpha = 0.88 + Math.sin(G.t * 4) * 0.12;
         ctx.fillText('⟡ 试炼 · ' + G.trial.name + ' · ' + G.trial.curse, 28, sy);
         ctx.globalAlpha = 1;
+        sy += statusGap;
+      }
+      if (p.drone && (p.drone.overT || 0) > 0) {
+        ctx.textAlign = 'left';
+        ctx.font = '700 10px ' + head;
+        ctx.fillStyle = 'rgba(138,255,193,0.95)';
+        ctx.fillText('星织傀儡超频 · ' + p.drone.overT.toFixed(1) + 's', 28, sy);
         sy += statusGap;
       }
       if (p.killStack) {
