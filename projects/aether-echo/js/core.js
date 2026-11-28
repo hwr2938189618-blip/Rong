@@ -283,7 +283,7 @@
         meta: {}, muted: false,
         best: { time: 0, kills: 0, level: 0, score: 0 },
         seen: false,
-        settings: { music: 0.7, sfx: 0.85, shake: 1, dmgText: true, quality: 1, motion: !mq('(prefers-reduced-motion: reduce)'), contrast: mq('(prefers-contrast: more)'), flash: true, leftHand: false },
+        settings: { music: 0.7, sfx: 0.85, shake: 1, dmgText: true, quality: 1, motion: !mq('(prefers-reduced-motion: reduce)'), contrast: mq('(prefers-contrast: more)'), flash: true, leftHand: false, autoPause: true, bigTouch: false, fps: false },
         stats: { kills: 0, time: 0, damage: 0, bosses: 0, wins: 0, evolves: 0, runs: 0, healed: 0, ults: 0, relics: 0, maxCombo: 0 },
         achievements: [],
         evolvedSeen: [],
@@ -449,9 +449,14 @@
       ctx.scale(this.zoom, this.zoom);
       ctx.translate(-this.x, -this.y);
     },
+    _view: { x0: 0, y0: 0, x1: 0, y1: 0, hw: 0, hh: 0 },
     view: function () {
       const hw = this.W / (2 * this.zoom), hh = this.H / (2 * this.zoom);
-      return { x0: this.x - hw, y0: this.y - hh, x1: this.x + hw, y1: this.y + hh, hw: hw, hh: hh };
+      const v = this._view;
+      v.x0 = this.x - hw; v.y0 = this.y - hh;
+      v.x1 = this.x + hw; v.y1 = this.y + hh;
+      v.hw = hw; v.hh = hh;
+      return v;
     }
   };
   AE.Cam = Cam;

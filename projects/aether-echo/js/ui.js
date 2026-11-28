@@ -859,6 +859,12 @@
         '<button class="switch ' + (st.leftHand ? 'on' : '') + '" aria-label="左手模式" aria-pressed="' + (st.leftHand ? 'true' : 'false') + '" data-act="toggle" data-id="leftHand">' + (st.leftHand ? '开' : '关') + '</button></div>' +
         '<div class="set-row"><div class="set-label">高对比</div>' +
         '<button class="switch ' + (st.contrast ? 'on' : '') + '" aria-label="高对比" aria-pressed="' + (st.contrast ? 'true' : 'false') + '" data-act="toggle" data-id="contrast">' + (st.contrast ? '开' : '关') + '</button></div>' +
+        '<div class="set-row"><div class="set-label">失焦自动暂停</div>' +
+        '<button class="switch ' + (st.autoPause !== false ? 'on' : '') + '" aria-label="失焦自动暂停" aria-pressed="' + (st.autoPause !== false ? 'true' : 'false') + '" data-act="toggle" data-id="autoPause">' + (st.autoPause !== false ? '开' : '关') + '</button></div>' +
+        '<div class="set-row"><div class="set-label">大号触屏按钮</div>' +
+        '<button class="switch ' + (st.bigTouch ? 'on' : '') + '" aria-label="大号触屏按钮" aria-pressed="' + (st.bigTouch ? 'true' : 'false') + '" data-act="toggle" data-id="bigTouch">' + (st.bigTouch ? '开' : '关') + '</button></div>' +
+        '<div class="set-row"><div class="set-label">显示帧率</div>' +
+        '<button class="switch ' + (st.fps ? 'on' : '') + '" aria-label="显示帧率" aria-pressed="' + (st.fps ? 'true' : 'false') + '" data-act="toggle" data-id="fps">' + (st.fps ? '开' : '关') + '</button></div>' +
         '<div class="set-row"><div class="set-label">存档备份</div><div class="save-actions">' +
         '<button class="btn ghost small" data-act="export-save">导出</button>' +
         '<button class="btn ghost small" data-act="import-save">导入</button>' +

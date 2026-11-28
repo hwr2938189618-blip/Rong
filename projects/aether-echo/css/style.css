@@ -1109,3 +1109,23 @@ body.left-hand .touch-ult {
   .trial-screen .draft-head { margin-bottom: 6px; }
   .trial-screen .draft-sub { font-size: 9.5px; }
 }
+
+/* 可访问性：大号触屏按钮（设置项开关，body.big-touch） */
+body.big-touch .touch-dash {
+  width: 94px; height: 94px; font-size: 20px;
+  bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+}
+body.big-touch .touch-ult {
+  width: 80px; height: 80px; font-size: 18px;
+  right: calc(140px + env(safe-area-inset-right, 0px));
+  bottom: calc(114px + env(safe-area-inset-bottom, 0px));
+}
+body.big-touch.left-hand .touch-dash { left: calc(26px + env(safe-area-inset-left, 0px)); right: auto; }
+body.big-touch.left-hand .touch-ult { left: calc(140px + env(safe-area-inset-left, 0px)); right: auto; }
+
+/* 窄屏：档案新增的模式/首领统计改单列，避免横向溢出 */
+@media (max-width: 560px) {
+  .run-row.mode-row { grid-template-columns: 1fr; gap: 3px; }
+  .run-row.mode-row b { font-size: 13px; }
+  .run-row.boss-row { grid-template-columns: 96px 1fr; }
+}

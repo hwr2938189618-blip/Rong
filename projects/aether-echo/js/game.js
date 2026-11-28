@@ -51,7 +51,7 @@
         const self = this;
         g.addEventListener('resize', function () { self.resize(); });
         g.addEventListener('visibilitychange', function () {
-          if (document.hidden && G.state === 'playing') self.pause(true);
+          if (document.hidden && G.state === 'playing' && self.shouldAutoPause()) self.pause(true);
         });
         g.addEventListener('keydown', function (e) {
           if (e.code === 'KeyM' && G.state !== 'menu') {
@@ -118,7 +118,21 @@
         document.body.classList.toggle('high-contrast', !!s.contrast);
         document.body.classList.toggle('reduce-motion', s.motion === false);
         document.body.classList.toggle('left-hand', !!s.leftHand);
+        document.body.classList.toggle('big-touch', !!s.bigTouch);
       }
+    },
+
+    shouldAutoPause: function () {
+      const s = (AE.Save.data && AE.Save.data.settings) || {};
+      return s.autoPause !== false;
+    },
+
+    /* 自适应画质：根据最近 3 秒平均帧时间给出下一档画质 */
+    qualityStep: function (avg, q) {      if (avg > 0.045) return 0.6;
+      if (avg > 0.028) return Math.max(0.6, q - 0.2);
+      if (avg > 0.0235) return Math.max(0.6, q - 0.15);
+      if (avg < 0.0185 && q < 1.4) return Math.min(1.4, q + 0.15);
+      return q;
     },
 
     dailyInfo: function () {
@@ -705,21 +719,19 @@
         if (this.perfT > 3) {
           const avg = this.perfSum / Math.max(1, this.perfN);
           const q = (AE.Save.data.settings && AE.Save.data.settings.quality) || 1;
-          let nq = q;
-          if (avg > 0.045) nq = 0.6;
-          else if (avg > 0.028) nq = Math.max(0.6, q - 0.2);
-          else if (avg > 0.0235) nq = Math.max(0.6, q - 0.15);
-          if (nq < q - 0.001) {
+          const nq = this.qualityStep(avg, q);
+          if (Math.abs(nq - q) > 0.001) {
             AE.Save.data.settings.quality = Math.round(nq * 100) / 100;
             AE.Save.save();
             this.applySettings();
-            if (AE.UI) AE.UI.toast('已自动降低画质以保持流畅', '#7df9ff');
+            if (AE.UI) AE.UI.toast(nq < q ? '已自动降低画质以保持流畅' : '已恢复更高画质', '#7df9ff');
           }
           this.perfT = 0; this.perfSum = 0; this.perfN = 0;
         }
       }
 
       G.t += dt;
+      if (dt > 0) this.fps = this.fps ? this.fps * 0.9 + (1 / dt) * 0.1 : 1 / dt;
       if (G.state === 'playing') {
         this.acc += dt;
         let guard = 0;
@@ -1369,6 +1381,7 @@
       if (S0) {
         S0.bossKillsById = S0.bossKillsById || {};
         S0.bossKillsById[def.id] = (S0.bossKillsById[def.id] || 0) + 1;
+        if (AE.Save.save) AE.Save.save();
       }
       G.boss = null;
       if (G.loop > 0 && !G.rush) G.bossWait = 4.5;
@@ -1884,6 +1897,14 @@
               '/' + bpr.target + u + ' · +' + bpr.reward,
             28, sy);
         }
+      }
+
+      if (AE.Save.data.settings && AE.Save.data.settings.fps) {
+        ctx.textAlign = 'left';
+        ctx.font = '600 10px ' + head;
+        ctx.fillStyle = 'rgba(140,180,220,0.72)';
+        ctx.fillText('FPS ' + Math.round(this.fps || 0) + ' · 画质 ' +
+          Math.round((AE.Save.data.settings.quality || 1) * 100) + '%', 28, H - 12);
       }
 
       const compactRail = H < 520;
