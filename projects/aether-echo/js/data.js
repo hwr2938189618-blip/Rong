@@ -9,7 +9,7 @@
   const D = (g.DATA = g.DATA || {});
   AE.Data = D;
 
-  D.VERSION = '1.93.0';
+  D.VERSION = '1.94.0';
   D.TITLE = '星渊回响';
   D.SUBTITLE = 'AETHER ECHO';
 
@@ -783,7 +783,10 @@
     { id: 'allchar', name: '全员集结', desc: '解锁全部角色', icon: '✺', color: '#7df9ff' },
     { id: 'bounty_chain', name: '三环全破', desc: '单局完成三环悬赏链', icon: '◇', color: '#ffd479' },
     { id: 'refract100', name: '万棱折射', desc: '单局触发 100 次折射', icon: '❖', color: '#c9a6ff' },
-    { id: 'prism_hunter', name: '棱镜猎手', desc: '击破一名带「棱镜」词缀的首领', icon: '◈', color: '#9f8bff' }
+    { id: 'prism_hunter', name: '棱镜猎手', desc: '击破一名带「棱镜」词缀的首领', icon: '◈', color: '#9f8bff' },
+    { id: 'trial_first', name: '以身试炼', desc: '接受一次深渊试炼', icon: '⟡', color: '#ff8fa3' },
+    { id: 'trial_boss', name: '试炼胜者', desc: '带着试炼代价击破一名首领', icon: '⛨', color: '#ffd479' },
+    { id: 'trial_triple', name: '三重抵押', desc: '单局接受 3 次深渊试炼', icon: '❖', color: '#b388ff' }
   ];
 
   /* ============================================================
@@ -858,6 +861,55 @@
   ];
   D.PACT_MAP = {};
   D.PACTS.forEach(function (p) { D.PACT_MAP[p.id] = p; });
+
+  /* ============================================================
+   * 深渊试炼（每个首领降临前暂停三选一：接受代价，换取强化）
+   * 代价字段在战斗中读取，首领被击破后全部撤销
+   *   bossHp     首领生命倍率
+   *   dmgMul     本场输出倍率
+   *   dmgTaken   本场受伤倍率
+   *   dashLock   本场禁用闪避
+   *   spdMul     本场移速倍率
+   *   xpMul      本场经验倍率
+   *   spawnMul   本场刷怪倍率
+   *   atkSpd/crit/critDmg 本场角色属性加成
+   * 奖励字段立即生效：relic / weaponLevel / echo / hpCost
+   * ============================================================ */
+  D.TRIALS = [
+    {
+      id: 'blooddebt', name: '血偿', icon: '✚', color: '#ff5c7a',
+      curse: '首领生命 +45%', boon: '立即获得一件遗物',
+      bossHp: 1.45, relic: 1
+    },
+    {
+      id: 'silence', name: '静默', icon: '⊘', color: '#7df9ff',
+      curse: '本场无法闪避', boon: '本场伤害 +35%',
+      dashLock: true, dmgMul: 1.35
+    },
+    {
+      id: 'frenzy', name: '狂乱', icon: '⚡', color: '#ff9f68',
+      curse: '本场受到伤害 +40%', boon: '本场攻速 +25% · 暴击 +12%',
+      dmgTaken: 1.40, atkSpd: 1.25, crit: 0.12
+    },
+    {
+      id: 'greed', name: '贪婪', icon: '◈', color: '#ffd479',
+      curse: '本场敌人数量 +55%', boon: '立即 +70 回响',
+      spawnMul: 1.55, echo: 70
+    },
+    {
+      id: 'exposure', name: '暴露', icon: '⌁', color: '#8affc1',
+      curse: '本场移速 -18%', boon: '本场经验 +85%',
+      spdMul: 0.82, xpMul: 1.85
+    },
+    {
+      id: 'glass', name: '孤注', icon: '❖', color: '#b388ff',
+      curse: '立即损失当前生命 25%', boon: '随机武器 +1 级 · 本场暴击伤害 +60%',
+      hpCost: 0.25, weaponLevel: 1, critDmg: 0.6
+    }
+  ];
+  D.TRIAL_MAP = {};
+  D.TRIALS.forEach(function (t) { D.TRIAL_MAP[t.id] = t; });
+
 
   /* ============================================================
    * 遗物（击破首领后三选一，本局永久生效）

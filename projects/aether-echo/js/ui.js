@@ -95,6 +95,16 @@
           }
           return;
         }
+        if (self.mode === 'trial') {
+          if (k === '1' || k === '2' || k === '3') {
+            e.preventDefault();
+            AE.Game.chooseTrial(parseInt(k, 10) - 1);
+          } else if (k === 'Escape') {
+            e.preventDefault();
+            AE.Game.chooseTrial(-1);
+          }
+          return;
+        }
         if (self.mode === 'menu') {
           if (k === 'Enter') { e.preventDefault(); self.action('play'); }
           else if (k === 'd' || k === 'D') { e.preventDefault(); self.action('daily'); }
@@ -237,6 +247,12 @@
           break;
         case 'bounty-skip':
           AE.Game.chooseBounty(-1);
+          break;
+        case 'trial':
+          AE.Game.chooseTrial(parseInt(i, 10));
+          break;
+        case 'trial-skip':
+          AE.Game.chooseTrial(-1);
           break;
         case 'meta':
           this.prev = this.mode === 'result' ? 'result' : 'menu';
@@ -559,6 +575,37 @@
       this.setHTML(html, this._touch || window.innerWidth <= 720 || window.innerHeight < 780);
     },
 
+    /* ---------- 深渊试炼（首领战前代价三选一） ---------- */
+    showTrial: function (boss, options) {
+      if (!options || !options.length) return;
+      this.mode = 'trial';
+      this.prev = 'trial';
+      if (this.toastEl) this.toastEl.classList.remove('show');
+      const cards = options.map(function (t, idx) {
+        return '<button class="pick trial-pick" style="--c:' + t.color + '" data-act="trial" data-i="' + idx + '">' +
+          '<div class="pick-top"><span class="pick-icon">' + t.icon + '</span><span class="pick-tag">深渊试炼</span></div>' +
+          '<div class="pick-name">' + t.name + '</div>' +
+          '<div class="trial-curse">代价 · ' + t.curse + '</div>' +
+          '<div class="trial-boon">奖励 · ' + t.boon + '</div>' +
+          '<span class="pick-key">' + (idx + 1) + '</span>' +
+          '</button>';
+      }).join('');
+      const html =
+        '<div class="screen draft-screen trial-screen">' +
+        '<div class="draft-head">' +
+        '<div class="draft-kicker">ABYSS TRIAL · 深渊试炼</div>' +
+        '<h2 class="draft-title">' + (boss ? boss.name : '首领') + ' <em>即将降临</em></h2>' +
+        '<div class="draft-sub">' + (this._touch ? '点击卡片接受试炼' : '按 1 / 2 / 3 接受试炼 · ESC 拒绝') +
+        ' · 代价持续到该首领被击破</div>' +
+        '</div>' +
+        '<div class="draft-cards">' + cards + '</div>' +
+        '<div class="draft-foot">' +
+        '<button class="btn ghost small" data-act="trial-skip">拒绝试炼 · 直接迎战</button>' +
+        '</div>' +
+        '</div>';
+      this.setHTML(html, this._touch || window.innerWidth <= 720 || window.innerHeight < 780);
+    },
+
     /* ---------- 暂停 ---------- */
     showPause: function (byBlur) {
       this.mode = 'pause';
@@ -595,6 +642,12 @@
               ' · 完成 +' + bpr.reward + ' 回响') +
           '</div>'
         : '';
+      const trialRow = (G.trialActive && G.trial)
+        ? '<div class="pause-daily trial-badge" style="color:' + G.trial.color +
+          ';border-color:' + G.trial.color + '55;background:' + G.trial.color + '0d">' +
+          '试炼 · ' + G.trial.name + ' · 代价：' + G.trial.curse + ' · 奖励：' + G.trial.boon +
+          '</div>'
+        : '';
       const html =
         '<div class="screen pause-screen">' +
         '<div class="panel">' +
@@ -614,6 +667,7 @@
           G.pacts.map(function (id) { return AE.Data.PACT_MAP[id] ? AE.Data.PACT_MAP[id].name : id; }).join(' / ') +
           ' · 回响 ×' + (G.pactMult || 1).toFixed(2) + '</div>' : '') +
         bountyRow +
+        trialRow +
         resRow +
         relicRow +
         '<div class="btn-col">' +
@@ -707,6 +761,8 @@
         (r.pacts && r.pacts.length ? '<div class="rush-badge pact-badge">深渊契约 · ' +
           r.pacts.join(' / ') + ' · 回响 ×' + (r.pactMult || 1).toFixed(2) +
           (r.pactNew ? ' · 新纪录' : '') + '</div>' : '') +
+        (r.trials && r.trials.count ? '<div class="rush-badge trial-badge">深渊试炼 · 接受 ' +
+          r.trials.count + ' 次 · 带代价击破 ' + (r.trials.wins || 0) + ' 名首领</div>' : '') +
         (r.bounty ? '<div class="rush-badge bounty-badge">悬赏链 ' + r.bounty.tier + '/3 · ' + r.bounty.name + ' · ' +
           (r.bounty.done
             ? '完成 +' + r.bounty.echo + ' 回响' + (r.bounty.chain >= 3 ? ' · 全破' : '')
@@ -1110,6 +1166,7 @@
         '<div class="how-item"><h4>自动战斗</h4><p>武器会自动锁定敌人开火。你只需要走位、拾取经验，在升级时做选择。</p></div>' +
         '<div class="how-item"><h4>武器进化</h4><p>同一把武器升到 <b style="color:#ffd479">8 级</b>会立刻进化成全新形态，威力大幅提升。</p></div>' +
         '<div class="how-item"><h4>首领</h4><p>每 2.5 分钟出现一名首领，攻击都有前摇提示。击破后可获得额外强化。</p></div>' +
+        '<div class="how-item"><h4>深渊试炼</h4><p>每名首领降临前会暂停一次，给出三个「代价 → 奖励」组合。接受代价持续到该首领被击破，也可以直接拒绝、裸装迎战。</p></div>' +
         '<div class="how-item"><h4>回响</h4><p>每局结束按表现结算「回响」，可在强化界面购买永久成长与解锁角色。</p></div>' +
         '<div class="how-item"><h4>评分</h4><p>结算按击杀、等级、首领、存活、最高连杀与通关计分，给出 S / A / B / C 评级，本地保留 Top 8。</p></div>' +
         '<div class="how-item"><h4>目标</h4><p>活到 <b style="color:#ffd479">10:00</b>，击破最终首领「终焉回响」，之后可进入无尽轮次。</p></div>' +

@@ -143,7 +143,8 @@
       return p.speed * (1 + p.spdMul) * (p.avatarT > 0 ? 1.25 : 1) *
         (p.shardT > 0 && p.shardId === 'swift' ? 1.25 : 1) *
         ((p.tetherT || 0) > 0 ? 0.72 : 1) *
-        ((p.webT || 0) > 0 ? 0.65 : 1);
+        ((p.webT || 0) > 0 ? 0.65 : 1) *
+        ((AE.G && AE.G.trialActive && AE.G.trialSpdMul) || 1);
     },
 
     attackSpeedMul: function (p) {
@@ -347,7 +348,8 @@
       // 冲刺输入
       const wantDash = Input.hit('Space') || Input.hit('ShiftLeft') || Input.hit('ShiftRight') || Input.dashPressed;
       Input.dashPressed = false;
-      if (wantDash && p.dashT <= 0 && p.dashCd <= 0) {
+      const dashLocked = !!(AE.G && AE.G.trialActive && AE.G.trialDashLock);
+      if (wantDash && !dashLocked && p.dashT <= 0 && p.dashCd <= 0) {
         if (AE.G) AE.G.dashes = (AE.G.dashes || 0) + 1;
         let ax = mv.x, ay = mv.y;
         if (!ax && !ay) { ax = Math.cos(p.aimAngle); ay = Math.sin(p.aimAngle); }
@@ -439,6 +441,7 @@
     hurt: function (p, amount, srcX, srcY) {
       if (!p.alive || p.invuln > 0) return 0;
       let dmg = Math.max(1, amount - p.armor - Player.shardArmor(p));
+      if (AE.G && AE.G.trialActive && AE.G.trialDmgTaken > 1) dmg *= AE.G.trialDmgTaken;
       if (p.avatarT > 0) dmg = Math.max(1, dmg * ((p.avatar && p.avatar.reduce) || 0.55));
       else if (p.beamGuard && p.channeling) dmg = Math.max(1, dmg * 0.6);
       p.hp -= dmg;

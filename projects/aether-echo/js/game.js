@@ -22,6 +22,10 @@
     eventCount: 0, burnKills: 0, ultCasts: 0, abyssKilled: false, stage: 1,
     affixKills: 0, dailyWin: false, dailyEvents: null, dailyEventsDone: 0,
     bossWait: 0,
+    trialOffer: null, trial: null, trialActive: false, trialCount: 0, trialWins: 0,
+    trialFor: -1, trialBuffs: null,
+    trialDmgMul: 1, trialDmgTaken: 1, trialSpdMul: 1, trialXpMul: 1,
+    trialSpawnMul: 1, trialDashLock: false, trialBossHp: 1,
     stats: { damage: 0 }, result: null
   };
   AE.G = G;
@@ -218,6 +222,9 @@
       if ((G.bountyHistory || []).length >= 3) unlock('bounty_chain');
       if ((G.refractCount || 0) >= 100) unlock('refract100');
       if ((G.prismBossKills || 0) >= 1) unlock('prism_hunter');
+      if ((G.trialCount || 0) >= 1) unlock('trial_first');
+      if ((G.trialWins || 0) >= 1) unlock('trial_boss');
+      if ((G.trialCount || 0) >= 3) unlock('trial_triple');
       if (G.dailyWin) unlock('daily_win');
       if (final && (G.lastRank || 0) === 1) unlock('top1');
       if (runActive && G.player.weapons && AE.Data.RESONANCES) {
@@ -285,6 +292,10 @@
       G.bounty = null; G.bountyHistory = []; G.bountyChoice = null; G.bountyQueue = null;
       G.bossRewardLock = false;
       G.comboAwarded = {};
+      G.trialOffer = null; G.trial = null; G.trialActive = false;
+      G.trialCount = 0; G.trialWins = 0; G.trialFor = -1; G.trialBuffs = null;
+      G.trialDmgMul = 1; G.trialDmgTaken = 1; G.trialSpdMul = 1; G.trialXpMul = 1;
+      G.trialSpawnMul = 1; G.trialDashLock = false; G.trialBossHp = 1;
       G.level = 1; G.xp = 0; G.xpNeed = AE.Data.xpNeed(1);
       G.pending = 0; G.draft = null;
       G.spawnT = 0.6;
@@ -503,6 +514,122 @@
       AE.Audio.sfx('ui');
       this.announce('悬赏链 ' + choice.tier + '/3 · ' + def.name + ' · ' + def.desc, def.color, 2.6);
       return true;
+    },
+
+    /* ---------- 深渊试炼（首领战前的代价三选一） ---------- */
+    trialOptions: function (count) {
+      const pool = AE.Data.TRIALS.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      return pool.slice(0, count || 3);
+    },
+
+    canOpenTrial: function () {
+      return G.state === 'playing' && !G.rush && !G.winning &&
+        !G.draft && !G.relicLock && !G.bossRewardLock && (G.pending || 0) <= 0;
+    },
+
+    openTrialOffer: function (def, bossIdx) {
+      if (!def || !AE.UI || !AE.UI.showTrial || !this.canOpenTrial()) return false;
+      const idx = (bossIdx === undefined || bossIdx === null) ? G.bossIdx : bossIdx;
+      G.trialOffer = { boss: def, options: this.trialOptions(3), bossIdx: idx };
+      G.trialFor = idx;
+      G.state = 'trial';
+      this.acc = 0;
+      AE.UI.showTrial(def, G.trialOffer.options);
+      AE.Audio.sfx('warn');
+      return true;
+    },
+
+    chooseTrial: function (i) {
+      if (G.state !== 'trial' || !G.trialOffer) return false;
+      const offer = G.trialOffer;
+      const def = (i >= 0 && i < offer.options.length) ? offer.options[i] : null;
+      G.trialOffer = null;
+      G.state = 'playing';
+      this.acc = 0;
+      this.last = performance.now();
+      if (AE.UI) AE.UI.hideAll();
+      if (!def) {
+        this.announce('放弃试炼 · ' + (offer.boss ? offer.boss.name : '首领') + ' 如期而至', '#9fb4ff', 2.2);
+        return true;
+      }
+      this.applyTrial(def);
+      return true;
+    },
+
+    applyTrial: function (def) {
+      const p = G.player;
+      if (!p || !def) return false;
+      if (G.trialActive) this.endTrial();
+      G.trial = def;
+      G.trialActive = true;
+      G.trialCount = (G.trialCount || 0) + 1;
+      G.trialDmgMul = def.dmgMul || 1;
+      G.trialDmgTaken = def.dmgTaken || 1;
+      G.trialSpdMul = def.spdMul || 1;
+      G.trialXpMul = def.xpMul || 1;
+      G.trialSpawnMul = def.spawnMul || 1;
+      G.trialDashLock = !!def.dashLock;
+      G.trialBossHp = def.bossHp || 1;
+      // 本场角色属性：记录增量，首领被击破后原样撤销
+      const buffs = { atkSpd: 1, crit: 0, critDmg: 0 };
+      if (def.atkSpd) { p.atkSpd *= def.atkSpd; buffs.atkSpd = def.atkSpd; }
+      if (def.crit) { p.crit += def.crit; buffs.crit = def.crit; }
+      if (def.critDmg) { p.critDmg += def.critDmg; buffs.critDmg = def.critDmg; }
+      G.trialBuffs = buffs;
+      // 立即奖励
+      if (def.hpCost) p.hp = Math.max(1, Math.round(p.hp * (1 - def.hpCost)));
+      if (def.echo) G.echoBonus = (G.echoBonus || 0) + def.echo;
+      if (def.relic) {
+        const cands = AE.Relics.roll(p, 3);
+        if (cands.length) AE.Relics.apply(p, cands[0].id);
+      }
+      if (def.weaponLevel) {
+        const up = p.weapons.filter(function (w) { return w.level < 8; });
+        if (up.length) {
+          const w = up[Math.floor(Math.random() * up.length)];
+          AE.Player.addWeapon(p, w.id);
+        } else {
+          AE.Player.heal(p, p.maxHp * 0.15);
+        }
+      }
+      AE.FX.ring(p.x, p.y, def.color, 8, 210, 0.7, 4);
+      AE.FX.spark(p.x, p.y, def.color, 24, { spd: 280, life: 0.7, size: 3.2 });
+      AE.FX.flash(0.08, def.color);
+      AE.Audio.sfx('levelup');
+      this.announce('试炼 · ' + def.name + ' · ' + def.curse, def.color, 3.0);
+      if (AE.UI && AE.UI.toast) AE.UI.toast('试炼奖励 · ' + def.boon, def.color);
+      this.checkAchievements(false);
+      return true;
+    },
+
+    endTrial: function () {
+      if (!G.trialActive) return false;
+      const p = G.player;
+      const b = G.trialBuffs;
+      if (p && b) {
+        if (b.atkSpd) p.atkSpd /= b.atkSpd;
+        if (b.crit) p.crit -= b.crit;
+        if (b.critDmg) p.critDmg -= b.critDmg;
+      }
+      const def = G.trial;
+      G.trial = null;
+      G.trialActive = false;
+      G.trialBuffs = null;
+      G.trialDmgMul = 1; G.trialDmgTaken = 1; G.trialSpdMul = 1; G.trialXpMul = 1;
+      G.trialSpawnMul = 1; G.trialDashLock = false; G.trialBossHp = 1;
+      if (def && AE.UI && AE.UI.toast) AE.UI.toast('试炼结束 · ' + def.name + ' 的代价已解除', def.color);
+      return true;
+    },
+
+    scaleTrialBoss: function (b) {
+      if (!b || !G.trialActive || !(G.trialBossHp > 1)) return b;
+      b.maxHp = Math.round(b.maxHp * G.trialBossHp);
+      b.hp = b.maxHp;
+      return b;
     },
 
     pause: function (byBlur) {
@@ -785,7 +912,7 @@
         const interval = Math.max(0.42, (1.35 - G.time * 0.0014)) * bossFactor * (1 + pressure * 0.9);
         G.spawnT = interval;
         const table = this.currentTable();
-        const batch = Math.max(1, Math.round((2 + Math.min(4, Math.floor(G.time / 110)) + (G.loop ? 1 : 0)) * ((G.mod && G.mod.spawnMul) || 1)));
+        const batch = Math.max(1, Math.round((2 + Math.min(4, Math.floor(G.time / 110)) + (G.loop ? 1 : 0)) * ((G.mod && G.mod.spawnMul) || 1) * (G.trialSpawnMul || 1)));
         for (let i = 0; i < batch; i++) {
           const id = this.pickWeighted(table);
           this.spawnAtRing(id, false);
@@ -808,6 +935,10 @@
 
       if (!G.boss && G.bossWait <= 0 && G.bossIdx < AE.Data.BOSSES.length) {
         const def = AE.Data.BOSSES[G.bossIdx];
+        // 首领降临前弹出「深渊试炼」：接受代价换取强化，也可以直接放弃
+        if (!G.rush && G.trialFor !== G.bossIdx && G.time >= def.at - 1.6) {
+          if (this.openTrialOffer(def, G.bossIdx)) return;
+        }
         if (!G.bossWarned && G.time >= def.at - 3.5) {
           G.bossWarned = true;
           G.bossWarnT = 3.5;
@@ -821,6 +952,7 @@
           const x = U.clamp(p.x + Math.cos(a) * r, 80, C.WORLD_W - 80);
           const y = U.clamp(p.y + Math.sin(a) * r, 80, C.WORLD_H - 80);
           const b = AE.Enemies.spawnBoss(def, x, y);
+          this.scaleTrialBoss(b);
           G.boss = b;
           G.bossIdx++;
           G.bossWarned = false;
@@ -1124,7 +1256,7 @@
     gainXp: function (n) {
       const p = G.player;
       if (!p) return;
-      const v = n * p.xpMul * ((G.mod && G.mod.xpMul) || 1);
+      const v = n * p.xpMul * ((G.mod && G.mod.xpMul) || 1) * (G.trialXpMul || 1);
       if (G.level >= AE.Data.CONST.LEVEL_MAX) {
         G.echoBonus += v * 0.02;
         if (n >= 6) AE.FX.text(p.x, p.y - 34, '+' + Math.round(v * 0.02) + ' 回响', '#ffd479', 13);
@@ -1215,6 +1347,10 @@
     },
 
     onBossKilled: function (boss) {
+      if (G.trialActive) {
+        G.trialWins = (G.trialWins || 0) + 1;
+        this.endTrial();
+      }
       const def = boss.def;
       G.boss = null;
       if (G.loop > 0 && !G.rush) G.bossWait = 4.5;
@@ -1441,7 +1577,8 @@
           const d = AE.Data.PACT_MAP[id];
           return d ? d.name : id;
         }),
-        pactMult: G.pactMult || 1, pactNew: pactNew, pactBest: pactBest
+        pactMult: G.pactMult || 1, pactNew: pactNew, pactBest: pactBest,
+        trials: { count: G.trialCount || 0, wins: G.trialWins || 0 }
       };
       G.state = victory ? 'victory' : 'gameover';
       AE.RNG.restore();
@@ -1628,6 +1765,15 @@
       // 状态行从固定基线向下排，避免新增状态时手算偏移
       let sy = statusY;
       if (G.daily) sy += statusGap;
+      if (G.trialActive && G.trial) {
+        ctx.textAlign = 'left';
+        ctx.font = '700 10px ' + head;
+        ctx.fillStyle = G.trial.color;
+        ctx.globalAlpha = 0.88 + Math.sin(G.t * 4) * 0.12;
+        ctx.fillText('⟡ 试炼 · ' + G.trial.name + ' · ' + G.trial.curse, 28, sy);
+        ctx.globalAlpha = 1;
+        sy += statusGap;
+      }
       if (p.killStack) {
         ctx.textAlign = 'left';
         ctx.font = '600 10px ' + head;

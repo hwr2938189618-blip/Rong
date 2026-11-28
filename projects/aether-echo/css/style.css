@@ -1015,6 +1015,20 @@ body.reduce-motion *::after {
   border-color: rgba(125, 249, 255, 0.32); background: rgba(125, 249, 255, 0.06);
 }
 .pause-daily.bounty-badge { text-align: left; }
+/* 深渊试炼：代价（红）/ 奖励（绿）两行对照 */
+.trial-curse {
+  display: block; margin-top: 9px; font-size: 11.5px; line-height: 1.5;
+  color: #ff9fae; letter-spacing: 0.01em;
+}
+.trial-boon {
+  display: block; margin-top: 5px; font-size: 11.5px; line-height: 1.5;
+  color: #8affc1;
+}
+.trial-badge {
+  margin-top: 8px; color: #ffd0d8;
+  border-color: rgba(255, 143, 163, 0.32); background: rgba(255, 92, 122, 0.06);
+}
+.pause-daily.trial-badge { text-align: left; }
 .resonance-badge {
   color: #7df9ff !important; border-color: rgba(125, 249, 255, 0.28) !important;
   background: rgba(125, 249, 255, 0.05) !important;
@@ -1079,5 +1093,15 @@ body.left-hand .touch-ult {
   .bounty-screen .draft-title { font-size: 26px; }
   .bounty-screen .draft-head { margin-bottom: 6px; }
   .bounty-screen .draft-sub { font-size: 9.5px; }
-}
+  /* 深渊试炼：同样压成一行，代价/奖励各占一行 */
+  .trial-screen .draft-cards { flex-wrap: nowrap; gap: 8px; }
+  .trial-screen .pick {
+    width: auto; flex: 1 1 0; min-width: 0; min-height: 0; padding: 10px 12px;
+  }
+  .trial-screen .pick-name { font-size: 15px; }
+  .trial-screen .pick-icon { width: 34px; height: 34px; font-size: 16px; }
+  .trial-screen .trial-curse, .trial-screen .trial-boon { font-size: 9.5px; margin-top: 5px; }
+  .trial-screen .draft-title { font-size: 26px; }
+  .trial-screen .draft-head { margin-bottom: 6px; }
+  .trial-screen .draft-sub { font-size: 9.5px; }
 }
